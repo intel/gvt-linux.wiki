@@ -1,3 +1,11 @@
+# Introduction #
+
+Intel® Graphics Virtualization Technology -g is a full GPU virtualization solution with mediated pass-through support starting from 4th Generation Intel Core processors with Intel Graphics processors.  
+
+A virtual GPU instance is maintained for each virtual machine, with performance-critical resources directly assigned. Running a native graphics driver inside a VM(without hypervisor intervention in performance critical paths) optimizes resources among the performance, feature, and sharing capabilities.  
+
+KVM is currently upstreamed on Intel Processor Graphics(a.k.a. KVMGT) based on VFIO framework.
+
 # Environment Setup #
 
 Below is the upstream work focus is KVMGT with VFIO. Below the description of environment setup of KVMGT with VFIO.
