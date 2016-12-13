@@ -1,15 +1,15 @@
 
-#HOWTO
+##HOWTO
 
 [GVT-g Setup Guide](https://github.com/01org/gvt-linux/wiki/GVTg_Setup_Guide)
 
-#Project Info
+##Project Info
 
-##Mail list
+###Mail list
 
 https://lists.01.org/mailman/listinfo/igvt-g-dev
 
-##Bugzilla
+###Bugzilla
 
 https://bugs.freedesktop.org/
 
