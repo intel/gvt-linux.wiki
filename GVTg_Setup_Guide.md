@@ -26,16 +26,21 @@ Modify /etc/initramfs-tools/modules, like below:
 Build Kernel:
 
 > git clone git://anongit.freedesktop.org/drm-intel
+
 > cd drm-intel  
+
 > echo ""|make oldconfig  
+
 > make -j8 && make modules_install  
 
 For Legacy environment:
 > cp arch/x86/boot/bzImage /boot/vgt/dom0-vgt  
+
 > mkinitramfs -o /boot/vgt/initrd-vgt.img -v 4.9.0-rc4+
 
 For UEFI environment:
 > cp arch/x86_64/boot/bzImage /boot/efi/EFI/ubuntu/dom0-vgt-4.9.0-rc4+   
+
 > mkinitramfs -o /boot/efi/EFI/ubuntu/initrd-vgt-4.9.0-rc4+.img -v 4.9.0-rc4+
 
 Build Qemu: In order to config the network for guest, below packages are needed, as described in "README.kvmgt" in QEMU repo:
@@ -45,9 +50,13 @@ After rebooting machine, there should be "virbr0" seen from "ifconfig".
 Then build QEMU as follow:
 
 > git clone git://git.qemu.org/qemu.git 
+
 > cd qemu  
+
 > git submodule update --init dtc  
+
 > git submodule update --init roms/seabios  
+
 > ./configure --prefix=/usr       \  
 >&nbsp;&nbsp;&nbsp;          --enable-kvm            \  
 >&nbsp;&nbsp;&nbsp;          --disable-xen           \  
@@ -57,12 +66,18 @@ Then build QEMU as follow:
 >&nbsp;&nbsp;&nbsp;          --enable-vhost-net      \  
 >&nbsp;&nbsp;&nbsp;          --disable-debug-tcg     \  
 >&nbsp;&nbsp;&nbsp;          --target-list=x86_64-softmmu  
+
 > make -j8  
+
 > cd roms/seabios  
+
 > (Modifiy the "src/Kconfig" line 329, change the USE_SMM default value from "y" to "n"）  
 > make -j8  
+
 > cd -  
+
 > make install  
+
 > cp roms/seabios/out/bios.bin /usr/bin/bios.bin
 
 ## Grub update ##
