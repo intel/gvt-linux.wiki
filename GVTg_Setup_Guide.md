@@ -25,7 +25,7 @@ Modify /etc/initramfs-tools/modules, like below:
 
 Build Kernel:
 
-> git clone git://anongit.freedesktop.org/drm-intel 
+> git clone git://anongit.freedesktop.org/drm-intel
 > cd drm-intel  
 > echo ""|make oldconfig  
 > make -j8 && make modules_install  
