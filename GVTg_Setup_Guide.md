@@ -1,6 +1,6 @@
 # Introduction #
 
-Intel® Graphics Virtualization Technology GVT-g is a full GPU virtualization solution with mediated pass-through support starting from 4th Generation Intel Core processors with Intel Graphics processors.  
+Intel® Graphics Virtualization Technology GVT-g is a full GPU virtualization solution with mediated pass-through support starting from 4th Generation Intel Core processors with Intel Graphics processors (Broadwell).  
 
 A virtual GPU instance is maintained for each virtual machine, with performance-critical resources directly assigned. Running a native graphics driver inside a VM(without hypervisor intervention in performance critical paths) optimizes resources among the performance, feature, and sharing capabilities.  
 
