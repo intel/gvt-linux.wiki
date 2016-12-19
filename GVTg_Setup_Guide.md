@@ -210,11 +210,14 @@ You need need to add it to /etc/lightdm/lightdm.conf, and setup "unity-greeter" 
 > greeter-setup-script=/etc/profile.d/lightdm_display.sh  
 > session-setup-script=/etc/profile.d/lightdm_display.sh  
 
-Then you just run the x11vnc service in guest and you can connect it by host, as below:
+Then you just run the x11vnc service in guest:
 
-> Guest: run "x11vnc -rfbauth ~/.vnc/passwd  -display :0 -forever -bg -repeat -nowf -o ~/.vnc/x11vnc.log -rfbport 5900"  
+> x11vnc -rfbauth ~/.vnc/passwd  -display :0 -forever -bg -repeat -nowf -o ~/.vnc/x11vnc.log -rfbport 5900  
 
-> Host: run "vncviewer $guestip"  
+then connect from remote by:
+
+> vncviewer $guestip
+  
 Then you can start the Linux VM validation work by x11vnc
 
 ## Windows VM validation ##
