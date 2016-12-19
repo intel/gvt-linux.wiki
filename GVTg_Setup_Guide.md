@@ -122,7 +122,9 @@ For example, if we need to create 3 VM, we must create 3 uuid for 3 VGPU, like b
 > 127bd07a-d59d-48e2-8c5c-e1b4b8e1026c  
 ### 3. Create VGPUs 
 Use the uuid you generated to create VGPU, notes: if you want to boot up multi guests, you can use echo "uuid" > "/sys/bus/pci/devices/0000:00:02.0/mdev_supported_types/i915-GVTg_V4_4/create", like below:  ###
+
 > root@bdwhupstream-host:~# cat create-vgpu.sh:  
+
 > echo "894f3983-1a36-42b3-b52c-1024aca216be" "/sys/bus/pci/devices/0000:00:02.0/  mdev_supported_types/i915-GVTg_V4_4/create"  
 > echo "2922d49f-2485-4f12-87c6-ed1cd8c798b0" "/sys/bus/pci/devices/0000:00:02.0/  mdev_supported_types/i915-GVTg_V4_4/create"  
 > echo "127bd07a-d59d-48e2-8c5c-e1b4b8e1026c" "/sys/bus/pci/devices/0000:00:02.0/  mdev_supported_types/i915-GVTg_V4_4/create"  
@@ -146,6 +148,7 @@ create-vfio
 > -global PIIX4_PM.disable_s3=1 -global PIIX4_PM.disable_s4=1 \  
 > -cpu host -usb -usbdevice tablet \  
 > -device vfio-pci,sysfsdev=/sys/bus/pci/devices/0000:00:02.0/894f3983-1a36-42b3-b52c-1024aca216be   
+
 (the uuid is the same with create-vgpu.sh)  
 notes:if you want to boot up multi guests, you should create the similar create vm script like "create-vfio2" / "create-vfio3" with different name / vnc port / UUID, etc.  
  
@@ -183,8 +186,10 @@ And we should setup the vncserver configuration file /root/.vnc/xstartup as belo
 > gsettings set org.gnome.desktop.wm.keybindings show-desktop "['<Alt>d']"  
 > gsettings set org.gnome.desktop.wm.keybindings maximize "['<Alt>Up']"  
 > gsettings set org.gnome.desktop.wm.keybindings unmaximize "['<Alt>Down']"  
+
 ### Conect guest with x11vnc (with guest X support)  ###
 To allow x11vnc, you must install the xhost in guest first, the xhost program is used to add and delete host names or user names to the list allowed to make connections to the X server. To start xhost when startup lightdm, we should setup /etc/profile.d/lightdm_display.sh with the below configuration:
+
 >  #!/bin/bash  
 > export DISPLAY=:0  
 >   
@@ -204,7 +209,9 @@ You need need to add it to /etc/lightdm/lightdm.conf, and setup "unity-greeter" 
 > session-setup-script=/etc/profile.d/lightdm_display.sh  
 
 Then you just run the x11vnc service in guest and you can connect it by host, as below:
+
 > Guest: run "x11vnc -rfbauth ~/.vnc/passwd  -display :0 -forever -bg -repeat -nowf -o ~/.vnc/x11vnc.log -rfbport 5900"  
+
 > Host: run "vncviewer $guestip"  
 Then you can start the Linux VM validation work by x11vnc
 
