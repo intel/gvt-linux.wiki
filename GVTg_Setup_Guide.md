@@ -13,7 +13,7 @@ Below is the upstream work focus is KVMGT with VFIO. Below the description of en
 ## Build KVMGT from source ##
 
 
->  Linux-kernel: git://anongit.freedesktop.org/drm-intel
+>  gvt kernel tip: https://github.com/01org/gvt-linux "gvt-staging" branch 
 
 >  QEMU: git://git.qemu.org/qemu.git 
 
