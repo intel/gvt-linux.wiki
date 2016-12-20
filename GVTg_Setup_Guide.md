@@ -25,9 +25,9 @@ Modify /etc/initramfs-tools/modules, like below:
 
 Build Kernel:
 
-> git clone git://anongit.freedesktop.org/drm-intel
+> git clone https://github.com/01org/gvt-linux.git
 
-> cd drm-intel  
+> cd gvt-linux  
 
 > echo ""|make oldconfig  
 
