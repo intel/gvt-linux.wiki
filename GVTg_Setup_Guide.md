@@ -29,7 +29,7 @@ Build Kernel:
 
 > cd gvt-linux  
 
-> (Make sure to enable CONFIG_DRM_I915_GVT and CONFIG_DRM_I915_GVT_KVMGT, which depends on CONFIG_VFIO_MDEV and CONFIG_VFIO_MDEV_DEVICE)
+Make sure to enable **CONFIG_DRM_I915_GVT** and **CONFIG_DRM_I915_GVT_KVMGT**, which depends on **CONFIG_VFIO_MDEV** and **CONFIG_VFIO_MDEV_DEVICE**.
 
 > make -j8 && make modules_install  
 
