@@ -31,17 +31,8 @@ Build Kernel:
 
 Make sure to enable **CONFIG_DRM_I915_GVT** and **CONFIG_DRM_I915_GVT_KVMGT**, which depends on **CONFIG_VFIO_MDEV** and **CONFIG_VFIO_MDEV_DEVICE**.
 
-> make -j8 && make modules_install  
+> make -j8 && make modules_install && make install
 
-For Legacy environment:
-> cp arch/x86/boot/bzImage /boot/vgt/dom0-vgt  
-
-> mkinitramfs -o /boot/vgt/initrd-vgt.img -v 4.9.0-rc4+
-
-For UEFI environment:
-> cp arch/x86_64/boot/bzImage /boot/efi/EFI/ubuntu/dom0-vgt-4.9.0-rc4+   
-
-> mkinitramfs -o /boot/efi/EFI/ubuntu/initrd-vgt-4.9.0-rc4+.img -v 4.9.0-rc4+
 
 Build Qemu: In order to config the network for guest, below packages are needed, as described in "README.kvmgt" in QEMU repo:
 > apt-get install uml-utilities bridge-utils
