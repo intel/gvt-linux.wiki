@@ -7,7 +7,7 @@
 
 ###Mail list
 
-https://lists.01.org/mailman/listinfo/igvt-g-dev
+https://lists.freedesktop.org/mailman/listinfo/intel-gvt-dev
 
 ###Bugzilla
 
