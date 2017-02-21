@@ -1,4 +1,4 @@
-[RELEASE NOTE](https://github.com/01org/gvt-linux/wiki/release_note)
+[Driver Note](https://github.com/01org/gvt-linux/wiki/release_note)
 
 ##HOWTO
 
