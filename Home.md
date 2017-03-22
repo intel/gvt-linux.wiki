@@ -1,20 +1,20 @@
 [Driver Note](https://github.com/01org/gvt-linux/wiki/release_note)
 
-##HOWTO
+#HOWTO
 
 [GVT-g Setup Guide](https://github.com/01org/gvt-linux/wiki/GVTg_Setup_Guide)
 
-##Project Info
+#Project Info
 
-###Homepage
+##Homepage
 
 https://01.org/igvt-g
 
-###Mail list
+##Mail list
 
 https://lists.freedesktop.org/mailman/listinfo/intel-gvt-dev
 
-###Bugzilla
+##Bugzilla
 
 https://bugs.freedesktop.org/
 
