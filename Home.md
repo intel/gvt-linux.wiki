@@ -12,6 +12,10 @@ https://01.org/igvt-g
 
 ### Mail list
 
+For user issues:
+https://lists.01.org/mailman/listinfo/igvt-g
+
+For developer:
 https://lists.freedesktop.org/mailman/listinfo/intel-gvt-dev
 
 ### Bugzilla
