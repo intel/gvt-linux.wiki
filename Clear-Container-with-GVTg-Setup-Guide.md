@@ -28,6 +28,7 @@ GVT-g kernel config can reference https://github.com/01org/gvt-linux/wiki/GVTg_S
 # **3 Qemu-lite Setup**
 ## **3.1 Download qemu-lite**
 
+https://github.com/clearcontainers/qemu/tree/qemu-lite-v2.9.0
 
 ## **3.2 Config qemu-lite**
 
