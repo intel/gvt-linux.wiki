@@ -323,13 +323,13 @@ After you boot up you host to GVT-g menuentry, you make sure the "mdev_supported
 
 > drwxr-xr-x  3 root root 0 Apr 10 21:24 i915-GVTg_V4_4/   # This node with low_gm_size=128MB, high_gm_size=512MB, fense=4, resolution=1920x1200
 
-> drwxr-xr-x  3 root root 0 Apr 10 21:24 i915-GVTg_V4_8/   # This node with low_gm_size=64MB, high_gm_size=512MB, fense=4, resolution=1024x768
+> drwxr-xr-x  3 root root 0 Apr 10 21:24 i915-GVTg_V4_8/   # This node with low_gm_size=64MB, high_gm_size=384MB, fense=4, resolution=1024x768
 
 And you can check the detail description for each vgpu type,
 
 > root@gvtg-host:/sys/bus/pci/devices/0000:00:02.0/mdev_supported_types/i915-GVTg_V4_1# cat description
 
-> low_gm_size: 256MB
+> low_gm_size: 512MB
 
 > high_gm_size: 2048MB
 
