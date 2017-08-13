@@ -100,7 +100,7 @@ Pls follow chapter 3.3.1 for KVMGT setup and chapter 3.3.2 for XenGT setup
 ### 3.3.1 Build Qemu for KVMGT ###
 > git clone https://github.com/01org/igvtg-qemu
 
-> igvtg-qemu
+> cd igvtg-qemu
 
 > git checkout stable-2.9.0
 
