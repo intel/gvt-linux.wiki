@@ -99,6 +99,12 @@ Then make sure to enable **CONFIG_DRM_I915_GVT**, **CONFIG_DRM_I915_GVT_KVMGT** 
 
 > make -j8 && make modules_install && make install
 
+If you use Ubuntu, you can generate the kernel debian package directly and install it with below commands:
+
+> make -j8 deb-pkg
+> cd ..
+> dpkg -i linux-image-4.11.0+_4.11.0+-2_amd64.deb
+
 ## 3.3 Build Qemu ##
 
 Pls follow chapter 3.3.1 for KVMGT setup and chapter 3.3.2 for XenGT setup
