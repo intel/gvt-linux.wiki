@@ -49,9 +49,7 @@ A virtual GPU instance is maintained for each VM, with part of performance criti
 Ubuntu 16.04.1 has been fully validated as host, other Linux operating system like RHEL / Fedora are also OK.
 
 ## 2.2 Hardware Requirements  ##
-5th or 6th Generation IntelÂ® Core Processor Graphics is required.
-
-7th Generation IntelÂ® Core Processor Graphics is partially supported (with kernel gvt-staging branch).
+5th, 6th or 7th Generation IntelÂ® Core Processor Graphics is required.
 
 ## 2.3 Library Dependence  ##
 Use Ubuntu as example, there are some software package needed by host environment setup, as below:
@@ -63,7 +61,7 @@ Use Ubuntu as example, there are some software package needed by host environmen
 
 ## 3.1 Source Repositories ##
 
-    GVT-g kernel: https://github.com/01org/gvt-linux/  (branch: gvt-stable-4.11)
+    GVT-g kernel: https://github.com/01org/gvt-linux/  (branch: gvt-stable-4.12)
 	QEMU: https://github.com/01org/igvtg-qemu  (branch: stable-2.9.0)
 	Xen :  https://github.com/01org/igvtg-xen (branch: xengt-stable-4.9)
 
@@ -91,7 +89,7 @@ For Fedora or RHEL you should make the similar changes in "dracut".
 
 > cd gvt-linux
 
-> git checkout gvt-stable-4.11
+> git checkout gvt-stable-4.12
 
 > echo ""|make oldconfig
 
@@ -103,7 +101,7 @@ If you use Ubuntu, you can generate the kernel debian package directly and insta
 
 > make -j8 deb-pkg
 > cd ..
-> dpkg -i linux-image-4.11.0+_4.11.0+-2_amd64.deb
+> dpkg -i linux-image-4.12.0+_4.12.0+-2_amd64.deb
 
 ## 3.3 Build Qemu ##
 
@@ -323,7 +321,8 @@ Win7-32 / Win7-64 / Win8.1-64 /Win10-RS1-64 are validated.
 * Then you must install the Intel GFX driver for the Intel Graphics card to support OpenCL / OpenGL / DirectX9 / DirectX10/ DirectX11 / DirectX12 hardware acceleration .
  * You can get the Windows driver from [graphics drivers section](https://downloadcenter.intel.com/product/80939/Graphics-Drivers) of the Intel websi
 te. Depending on your Intel processor, the latest available driver versions as below:
-
+    
+    Kabylake: 15.45.19.4678 
     Skylake: 15.45.19.4678
     Broadwell: 15.40.34.4703
 
@@ -363,7 +362,7 @@ Except Tightvnc, there are some other alternatives, which were not validated by 
 
 # 5 Basic usage #
 ## 5.1 Check mdev Module (KVMGT only) ##
-After you boot up you host to GVT-g menuentry, you make sure the "mdev_supported_types" node with differenct vgpu type existed(The "V#ID" represent the corresponding platform, "V4" means it is "Broadwell" platform, "V5" means it is "Skylake" platform), the example as below
+After you boot up you host to GVT-g menuentry, you make sure the "mdev_supported_types" node with differenct vgpu type existed(The "V#ID" represent the corresponding platform, "V4" means it is "Broadwell" platform, "V5" means it is "Skylake" or "Kabylake" platform), the example as below
 > root@gvtg-host:~# ll /sys/bus/pci/devices/0000:00:02.0/mdev_supported_types/
 
 > total 0
