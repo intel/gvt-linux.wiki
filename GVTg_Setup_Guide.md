@@ -454,7 +454,7 @@ We sugguest to use the secondary gfx card mode (virtual "qxl" or "cirrus" gfx ca
 You can create hvm configuration file by modifying /etc/xen/xlexample.hvm like below:
 
 	builder='hvm'
-    vgt=1
+	vgt=1
 	vcpus=2
 	memory = 4096
 	name = "win10-1"
@@ -473,6 +473,7 @@ You can create hvm configuration file by modifying /etc/xen/xlexample.hvm like b
 	vgt_low_gm_sz=128
 	acpi_s4=0
 	acpi_s3=0
+	viridian=["all", "!apic_assist"]
 
 NOTICE: The "vgt_low_gm_sz" is used to set vm aperture size, the supported valid value are 64 / 128 / 256 / 512 which means vm aperture size is 64MB / 128MB / 256MB / 512MB. Other invalid value will cause VM start failure.
 
