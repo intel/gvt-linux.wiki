@@ -100,7 +100,9 @@ Then make sure to enable **CONFIG_DRM_I915_GVT**, **CONFIG_DRM_I915_GVT_KVMGT** 
 If you use Ubuntu, you can generate the kernel debian package directly and install it with below commands:
 
 > make -j8 deb-pkg
+
 > cd ..
+
 > dpkg -i linux-image-4.12.0+_4.12.0+-2_amd64.deb
 
 ## 3.3 Build Qemu ##
