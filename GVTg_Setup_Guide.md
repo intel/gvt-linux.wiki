@@ -61,9 +61,9 @@ Use Ubuntu as example, there are some software package needed by host environmen
 
 ## 3.1 Source Repositories ##
 
-    GVT-g kernel: https://github.com/01org/gvt-linux/  (branch: gvt-stable-4.12)
-	QEMU: https://github.com/01org/igvtg-qemu  (branch: stable-2.9.0)
-	Xen :  https://github.com/01org/igvtg-xen (branch: xengt-stable-4.9)
+    GVT-g kernel: https://github.com/intel/gvt-linux/  (branch: gvt-stable-4.12)
+	QEMU: https://github.com/intel/igvtg-qemu  (branch: stable-2.9.0)
+	Xen :  https://github.com/intel/igvtg-xen (branch: xengt-stable-4.9)
 
 NOTICE: For KVMGT, you also can use the current upstream Linux kernel and QEMU directly since all the enabling patches have been upstreamed.
 
@@ -85,7 +85,7 @@ For Fedora or RHEL you should make the similar changes in "dracut".
 
 ### 3.2.2 Build Kernel Source ###
 
-> git clone https://github.com/01org/gvt-linux.git
+> git clone https://github.com/intel/gvt-linux.git
 
 > cd gvt-linux
 
@@ -110,7 +110,7 @@ If you use Ubuntu, you can generate the kernel debian package directly and insta
 Pls follow chapter 3.3.1 for KVMGT setup and chapter 3.3.2 for XenGT setup
 
 ### 3.3.1 Build Qemu for KVMGT ###
-> git clone https://github.com/01org/igvtg-qemu
+> git clone https://github.com/intel/igvtg-qemu
 
 > cd igvtg-qemu
 
@@ -151,13 +151,13 @@ Pls follow chapter 3.3.1 for KVMGT setup and chapter 3.3.2 for XenGT setup
 > cp roms/seabios/out/bios.bin /usr/bin/bios.bin
 
 ### 3.3.2 Build Qemu & Xen for XenGT ###
-> git clone https://github.com/01org/igvtg-xen
+> git clone https://github.com/intel/igvtg-xen
 
 > cd igvtg-xen
 
 > git checkout xengt-stable-4.9
 
-> git clone https://github.com/01org/igvtg-qemu
+> git clone https://github.com/intel/igvtg-qemu
 
 > cd igvtg-qemu
 
