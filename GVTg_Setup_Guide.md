@@ -61,9 +61,9 @@ Use Ubuntu as example, there are some software package needed by host environmen
 
 ## 3.1 Source Repositories ##
 
-    GVT-g kernel: https://github.com/intel/gvt-linux/  (branch: gvt-stable-4.12)
+	GVT-g kernel: https://github.com/intel/gvt-linux/  (branch: gvt-stable-4.12)
 	QEMU: https://github.com/intel/igvtg-qemu  (branch: stable-2.9.0)
-	Xen :  https://github.com/intel/igvtg-xen (branch: xengt-stable-4.9)
+	Xen : https://github.com/intel/igvtg-xen (branch: xengt-stable-4.9)
 
 NOTICE: For KVMGT, you also can use the current upstream Linux kernel and QEMU directly since all the enabling patches have been upstreamed.
 
@@ -238,16 +238,15 @@ You can prepare any version Ubuntu or any other Linux guest OS image manually. T
  *The emulated graphics card (linke "QXL", "Cirrus")not support OpenCL / OpenGL hardware acceleration, we must make this change.
  *Here we use Ubuntu as example, we save the following section at /etc/X11/xorg.conf file:
 
-    Section "Device"
-        Identifier  "intel"
-        Driver      "intel"
-        BusID       "PCI:0:4:0"  # Sample: "PCI:0:2:0"
-    EndSection
-
-    Section "Screen"
-        Identifier "intel"
-        Device "intel"
-    EndSection
+        Section "Device"
+                Identifier  "intel"
+                Driver      "intel"
+                BusID       "PCI:0:4:0"  # Sample: "PCI:0:2:0"
+        EndSection
+        Section "Screen"
+                Identifier  "intel"
+                Device "intel"
+        EndSection
 
 BTW: The PCI ID was chosen by looking at the output of the "lspci" command.
 > root@gvtg-host:~# lspci
