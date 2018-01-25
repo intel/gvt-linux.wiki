@@ -2,7 +2,7 @@ Contents
 =================
 
    * [1 Introduction](#1-introduction)
-   * [2 System Reruirements](#2-system-reruirements)
+   * [2 System Requirements](#2-system-requirements)
       * [2.1 Operating System Requirements](#21-operating-system-requirements)
       * [2.2 Hardware Requirements](#22-hardware-requirements)
       * [2.3 Library Dependence](#23-library-dependence)
@@ -24,7 +24,7 @@ Contents
          * [4.2.1 Windows Version Support](#421-windows-version-support)
          * [4.2.2 Windows GFX Driver Support](#422-windows-gfx-driver-support)
          * [4.2.3 Windows Remote Protocol Support](#423-windows-remote-protocol-support)
-   * [5 Basic usage](#5-basic-usage)
+   * [5 Basic Usage](#5-basic-usage)
       * [5.1 Check mdev Module (KVMGT only)](#51-check-mdev-module-kvmgt-only)
       * [5.2 Generate the uuid for create VGPU (KVMGT only)](#52-generate-the-uuid-for-create-vgpu-kvmgt-only)
       * [5.3 Create VGPU (KVMGT only)](#53-create-vgpu-kvmgt-only)
@@ -43,16 +43,17 @@ Contents
 Intel GVT-g is a full GPU virtualization solution with mediated pass-through (VFIO mediated device framework based), starting from 5th generation Intel Core(TM) processors with Intel Graphics processors. GVT-g supports both Xen and KVM  (a.k.a XenGT & a.k.a KVMGT).
 A virtual GPU instance is maintained for each VM, with part of performance critical resources directly assigned. The capability of running native graphics driver inside a VM, without hypervisor intervention in performance critical paths, achieves a good balance among performance, feature, and sharing capability.
 
-# 2 System Reruirements #
+# 2 System Requirements #
 
 ## 2.1 Operating System Requirements  ##
 Ubuntu 16.04.1 has been fully validated as host, other Linux operating system like RHEL / Fedora are also OK.
 
 ## 2.2 Hardware Requirements  ##
-5th, 6th or 7th Generation IntelÂ® Core Processor Graphics is required.
+For client platforms, 5th, 6th or 7th Generation IntelÂ® Core Processor Graphics is required.
+For server platforms, E3_v4, E3_v5 or E3_v6 Xeon Processor Graphics is required.
 
 ## 2.3 Library Dependence  ##
-Use Ubuntu as example, there are some software package needed by host environment setup, as below:
+Use Ubuntu as an example, there are some software package needed by host environment setup, as below:
 
 >  apt-get install git libfdt-dev libpixman-1-dev libssl-dev vim socat libsdl1.2-dev libspice-server-dev autoconf libtool xtightvncviewer tightvncserver x11vnc libsdl1.2-dev uuid-runtime uuid uml-utilities bridge-utils python-dev liblzma-dev libc6-dev
 
@@ -107,7 +108,7 @@ If you use Ubuntu, you can generate the kernel debian package directly and insta
 
 ## 3.3 Build Qemu ##
 
-Pls follow chapter 3.3.1 for KVMGT setup and chapter 3.3.2 for XenGT setup
+Please follow chapter 3.3.1 for KVMGT setup and chapter 3.3.2 for XenGT setup.
 
 ### 3.3.1 Build Qemu for KVMGT ###
 > git clone https://github.com/intel/igvtg-qemu
@@ -202,13 +203,13 @@ For KVMGT, Make sure the "i915.enable_gvt=1" exist in your menuentry, below is a
             initrd  /boot/initrd.img-4.12.0+
     }
 
-NOTICE: Since some windows guest 3rd patry application / tools (like GPU-Z / Passmark9.0) will trigger MSR read / write directly, if it access the unhandled msr register,  guest will trigger BSOD soon. So we added the "kvm.ignore_msrs=1" into grub for workaround.
+NOTICE: Since some Windows guest 3rd party application / tools (like GPU-Z / Passmark9.0) will trigger MSR read / write directly, if it access the unhanded msr register,  guest will trigger BSOD soon. So we added the "kvm.ignore_msrs=1" into grub for workaround.
 
 
 
 For XenGT, make sure the "i915.enable_gvt=1" exist in your menuentry, below is an example on ubuntu:
 
-	menuentry 'upstream vfio' --class kvmgt --class gnu-linux --class gnu --class os $menuentry_id_option 'gnulinux-simple-106518cd-fb74-4048-81de-3ecee7ad74d4' {
+	menuentry 'GVT-g Upstream' --class xengt --class gnu-linux --class gnu --class os $menuentry_id_option 'gnulinux-simple-106518cd-fb74-4048-81de-3ecee7ad74d4' {
 		recordfail
 		load_video
 		gfxmode $linux_gfx_mode
@@ -235,8 +236,8 @@ You can prepare any version Ubuntu or any other Linux guest OS image manually. T
 
 ### 4.1.2 Linux Intel GFX Card Support ###
 * We need to make the special X11 configuration change for Linux guest to use the Intel graphics card as a display card .
- *The emulated graphics card (linke "QXL", "Cirrus")not support OpenCL / OpenGL hardware acceleration, we must make this change.
- *Here we use Ubuntu as example, we save the following section at /etc/X11/xorg.conf file:
+* The emulated graphics card (linke "QXL", "Cirrus")not support OpenCL / OpenGL hardware acceleration, we must make this change.
+* Here we use Ubuntu as example, we save the following section at /etc/X11/xorg.conf file:
 
         Section "Device"
                 Identifier  "intel"
@@ -267,7 +268,7 @@ BTW: The PCI ID was chosen by looking at the output of the "lspci" command.
 
 > 00:04.0 VGA compatible controller: Intel Corporation Broadwell-U Integrated Graphics (rev 0a)
 
-NOTICE: After you changed the display card to Intel graphics card, Qemu will comes to black screen, you only can see guest desktop by remote protocal.
+NOTICE: After you change the display card to Intel graphics card, Qemu will comes to black screen, you only can see guest desktop by remote protocal.
 
 ### 4.1.3 Linux Remote Protocol Support ###
 We suggest to use the [X11VNC](http://www.karlrunge.com/x11vnc/) as the remote protocol to validation which has been validated by us.
@@ -291,7 +292,7 @@ Use Ubuntu as example, to support X11VNC, you must install the xhost in guest fi
         greeter-setup-script=/etc/profile.d/lightdm_display.sh
         session-setup-script=/etc/profile.d/lightdm_display.sh
 
-After you completed the lightdm configuration, you can run the X11VNC service in guest by following commands or similar commands:
+After you complete the lightdm configuration, you can run the X11VNC service in guest by following commands or similar commands:
 
 > x11vnc -display :0 -forever -bg -repeat -nowf -o ~/.vnc/x11vnc.log -rfbport 5900
 
@@ -327,7 +328,7 @@ te. Depending on your Intel processor, the latest available driver versions as b
     Skylake: 15.45.19.4678
     Broadwell: 15.40.34.4703
 
-NOTICE: After you installed Windows GFX driver, you can see guest desktop by both QEMU and remote protocol. QEMU display the emulated driver and the remote protocol display the Intel GFX driver. BTW, There is a known issue that some 3D workload cannot run with hardware acceleration while both GFX card is available, so suggest to disable the emulated GFX card in "Device Manager" after you make sure the Intel GFX card is working.
+NOTICE: After you install Windows GFX driver, you can see guest desktop by both QEMU and remote protocol. QEMU display the emulated driver and the remote protocol display the Intel GFX driver. BTW, There is a known issue that some 3D workload cannot run with hardware acceleration while both GFX card is available, so suggest to disable the emulated GFX card in "Device Manager" after you make sure the Intel GFX card is working.
 
 ### 4.2.3 Windows Remote Protocol Support ###
 
@@ -361,7 +362,7 @@ Except Tightvnc, there are some other alternatives, which were not validated by 
   * [NoMachine](https://www.nomachine.com):
 
 
-# 5 Basic usage #
+# 5 Basic Usage #
 ## 5.1 Check mdev Module (KVMGT only) ##
 After you boot up you host to GVT-g menuentry, you make sure the "mdev_supported_types" node with differenct vgpu type existed(The "V#ID" represent the corresponding platform, "V4" means it is "Broadwell" platform, "V5" means it is "Skylake" or "Kabylake" platform), the example as below
 > root@gvtg-host:~# ll /sys/bus/pci/devices/0000:00:02.0/mdev_supported_types/
@@ -431,7 +432,6 @@ Detail you can reference the the "Configuring Guest Networking" wiki page http:/
 For XenGT you can just create the network bridge by yourself.
 
 ## 5.6 Create VM ##
-Pls refer chapter 5.6.1 to create KVMGT VM and chapter 5.6.2 to create XenGT VM
 ### 5.6.1 Create KVMGT VM ###
 We sugguest to use the secondary gfx card mode (virtual "qxl" or "cirrus" gfx card as 1st guest gfx card, intel gfx card as 2nd guest gfx card)to create VM, the example of create VM script as below :
 
