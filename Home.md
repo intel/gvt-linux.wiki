@@ -6,6 +6,8 @@
 
 [Clear Container with GVT-g](https://github.com/01org/gvt-linux/wiki/Clear-Container-with-GVTg-Setup-Guide)
 
+[GVT-d Setup Guide](https://github.com/01org/gvt-linux/wiki/GVTd_Setup_Guide)
+
 ## Project Info
 
 ### Homepage
