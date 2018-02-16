@@ -161,7 +161,7 @@ We can add the spicy related, the example of create VM script as below:
            <input type='mouse' bus='ps2'/>
            <input type='keyboard' bus='ps2'/>
            <video>
-             <model type='virtio' vram='67108864' heads='1' primary='yes'/>
+             <model type='cirrus' vram='16384' heads='1' primary='yes'/>
              <address type='pci' domain='0x0000' bus='0x00' slot='0x02' function='0x0'/>
            </video>
  
