@@ -338,11 +338,13 @@ Except Tightvnc, there are some other alternatives, which were not validated by 
 Thus it can be seen,VGA device (0000:00:02.0,vendor & device ID 8086:1622)
 
 > root@gvtd-host:~# echo 0000:00:02.0 > /sys/bus/pci/devices/0000:00:02.0/driver/unbind
+
 > root@gvtd-host:~# echo 8086 1622 > /sys/bus/pci/drivers/vfio-pci/new_id
 
 ## 5.2 Preparing a graphic card device for passthrough for GVT-d Xen ##
 
 > root@gvtd-host:~# xl pci-assignable-add 00:02.0
+
 > root@gvtd-host:~# xl pci-assignable-list 0000:00:02.0
 
 
