@@ -91,8 +91,6 @@ Please follow chapter 3.3.1 for GVT-d KVM setup and chapter 3.3.2 for GVT-d Xen 
 
 > git checkout master
 
-> git submodule update --init roms/seabios
-
 > ./configure --prefix=/usr       \
 
 > --target-list=x86_64-softmmu
