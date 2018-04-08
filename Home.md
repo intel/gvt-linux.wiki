@@ -7,6 +7,7 @@
 [Clear Container with GVT-g](https://github.com/01org/gvt-linux/wiki/Clear-Container-with-GVTg-Setup-Guide)
 
 [GVT-d Setup Guide](https://github.com/01org/gvt-linux/wiki/GVTd_Setup_Guide)
+[DMA_BUF User Guide](https://github.com/intel/gvt-linux/wiki/Dma_Buf_User_Guide)
 
 ## Project Info
 
