@@ -46,7 +46,7 @@ A virtual GPU instance is maintained for each VM, with part of performance criti
 # 2 System Requirements #
 
 ## 2.1 Operating System Requirements  ##
-Ubuntu 16.04.1 has been fully validated as host, other Linux operating system like RHEL / Fedora are also OK.
+Ubuntu 16.04.3 has been fully validated as host, other Linux operating system like RHEL / Fedora are also OK.
 
 ## 2.2 Hardware Requirements  ##
 For client platforms, 5th, 6th or 7th Generation IntelÂ® Core Processor Graphics is required.
@@ -62,9 +62,9 @@ Use Ubuntu as an example, there are some software package needed by host environ
 
 ## 3.1 Source Repositories ##
 
-	GVT-g kernel: https://github.com/intel/gvt-linux/  (branch: gvt-stable-4.12)
-	QEMU: https://github.com/intel/igvtg-qemu  (branch: stable-2.9.0)
-	Xen : https://github.com/intel/igvtg-xen (branch: xengt-stable-4.9)
+	GVT-g kernel: https://github.com/intel/gvt-linux/  (branch: gvt-stable-4.14)
+	QEMU: https://github.com/intel/igvtg-qemu  (branch: stable-2.10.0)
+	Xen : https://github.com/intel/igvtg-xen (branch: xengt-stable-4.10)
 
 NOTICE: For KVMGT, you also can use the current upstream Linux kernel and QEMU directly since all the enabling patches have been upstreamed.
 
@@ -90,7 +90,7 @@ For Fedora or RHEL you should make the similar changes in "dracut".
 
 > cd gvt-linux
 
-> git checkout gvt-stable-4.12
+> git checkout gvt-stable-4.14
 
 > echo ""|make oldconfig
 
@@ -104,7 +104,7 @@ If you use Ubuntu, you can generate the kernel debian package directly and insta
 
 > cd ..
 
-> dpkg -i linux-image-4.12.0+_4.12.0+-2_amd64.deb
+> dpkg -i linux-image-4.14.0+_4.14.0+-2_amd64.deb
 
 ## 3.3 Build Qemu ##
 
@@ -115,7 +115,7 @@ Please follow chapter 3.3.1 for KVMGT setup and chapter 3.3.2 for XenGT setup.
 
 > cd igvtg-qemu
 
-> git checkout stable-2.9.0
+> git checkout stable-2.10.0
 
 > git submodule update --init roms/seabios
 
@@ -158,17 +158,17 @@ Please follow chapter 3.3.1 for KVMGT setup and chapter 3.3.2 for XenGT setup.
 
 > cd igvtg-xen
 
-> git checkout xengt-stable-4.9
+> git checkout xengt-stable-4.10
 
 > git clone https://github.com/intel/igvtg-qemu
 
 > cd igvtg-qemu
 
-> git checkout stable-2.9.0
+> git checkout stable-2.10.0
 
 > cd ..
 
-> sed -i 's/\\(QEMU_UPSTREAM_REVISION ?= \\).*/\\1origin\\/stable-2.9.0/g' Config.mk
+> sed -i 's/\\(QEMU_UPSTREAM_REVISION ?= \\).*/\\1origin\\/stable-2.10.0/g' Config.mk
 
 > sed -i 's/\\(QEMU_UPSTREAM_URL ?= \\).*/\1file:\\/\\/localhost\\/root\\/igvtg-xen\\/igvtg-qemu/g' Config.mk
 
@@ -201,8 +201,8 @@ For KVMGT, Make sure the "i915.enable_gvt=1" exist in your menuentry, below is a
         else
             search --no-floppy --fs-uuid --set=root 106518cd-fb74-4048-81de-3ecee7ad74d4
         fi
-            linux   /boot/vmlinuz-4.12.0+ root=UUID=106518cd-fb74-4048-81de-3ecee7ad74d4 ro ignore_loglevel log_buf_len=128M console=ttyS0,115200,8n1 i915.enable_gvt=1 kvm.ignore_msrs=1 intel_iommu=on drm.debug=0
-            initrd  /boot/initrd.img-4.12.0+
+            linux   /boot/vmlinuz-4.14.0+ root=UUID=106518cd-fb74-4048-81de-3ecee7ad74d4 ro ignore_loglevel log_buf_len=128M console=ttyS0,115200,8n1 i915.enable_gvt=1 kvm.ignore_msrs=1 intel_iommu=on drm.debug=0
+            initrd  /boot/initrd.img-4.14.0+
     }
 
 NOTICE: Since some Windows guest 3rd party application / tools (like GPU-Z / Passmark9.0) will trigger MSR read / write directly, if it access the unhanded msr register,  guest will trigger BSOD soon. So we added the "kvm.ignore_msrs=1" into grub for workaround.
@@ -225,8 +225,8 @@ For XenGT, make sure the "i915.enable_gvt=1" exist in your menuentry, below is a
 			search --no-floppy --fs-uuid --set=root 106518cd-fb74-4048-81de-3ecee7ad74d4
 		fi
 		multiboot   /boot/xen-gvt.gz dom0_max_vcpus=2 dom0_mem=2048M iommu=1 loglvl=all guest_loglvl=all msi=1 conring_size=4M  console=com1 com1=115200,8n1 sync_console
-		module   /boot/vmlinuz-4.12.0+ root=UUID=106518cd-fb74-4048-81de-3ecee7ad74d4 ro ignore_loglevel intel_iommu=on log_buf_len=128M console=hvc0 drm.debug=0 i915.enable_gvt=1
-		module  /boot/initrd.img-4.12.0+
+		module   /boot/vmlinuz-4.14.0+ root=UUID=106518cd-fb74-4048-81de-3ecee7ad74d4 ro ignore_loglevel intel_iommu=on log_buf_len=128M console=hvc0 drm.debug=0 i915.enable_gvt=1
+		module  /boot/initrd.img-4.14.0+
 	}
 
 # 4 Guest Setup #
@@ -323,12 +323,11 @@ Win7-32 / Win7-64 / Win8.1-64 /Win10-RS1-64 are validated.
  * The virtual GFX card "QXL" or "Cirrus"
  * The Intel GFX card
 * Then you must install the Intel GFX driver for the Intel Graphics card to support OpenCL / OpenGL / DirectX9 / DirectX10/ DirectX11 / DirectX12 hardware acceleration .
- * You can get the Windows driver from [graphics drivers section](https://downloadcenter.intel.com/product/80939/Graphics-Drivers) of the Intel websi
-te. Depending on your Intel processor, the latest available driver versions as below:
+ * You can get the Windows driver from [graphics drivers section](https://downloadcenter.intel.com/product/80939/Graphics-Drivers) of the Intel website. Depending on your Intel processor, the latest available driver versions as below:
     
-    Kabylake: 15.45.19.4678 
-    Skylake: 15.45.19.4678
-    Broadwell: 15.40.34.4703
+    Kabylake: 15.45.23.4860 
+    Skylake: 15.45.23.4860
+    Broadwell: 15.40.37.4835
 
 NOTICE: After you install Windows GFX driver, you can see guest desktop by both QEMU and remote protocol. QEMU display the emulated driver and the remote protocol display the Intel GFX driver. BTW, There is a known issue that some 3D workload cannot run with hardware acceleration while both GFX card is available, so suggest to disable the emulated GFX card in "Device Manager" after you make sure the Intel GFX card is working.
 
@@ -375,17 +374,17 @@ After you boot up you host to GVT-g menuentry, you make sure the "mdev_supported
 
 > drwxr-xr-x 12 root root 0 Apr 10 20:04 ../
 
-> drwxr-xr-x  3 root root 0 Apr 10 21:24 i915-GVTg_V4_1/  $ This node with low_gm_size=512MB, high_gm_size=2048MB, fense=4, resolution=1920x1200
+> drwxr-xr-x  3 root root 0 Apr 10 21:24 i915-GVTg_V5_1/  $ This node with low_gm_size=512MB, high_gm_size=2048MB, fense=4, resolution=1920x1200
 
-> drwxr-xr-x  3 root root 0 Apr 10 21:24 i915-GVTg_V4_2/  # This node with low_gm_size=256MB, high_gm_size=1024MB, fense=4, resolution=1920x1200
+> drwxr-xr-x  3 root root 0 Apr 10 21:24 i915-GVTg_V5_2/  # This node with low_gm_size=256MB, high_gm_size=1024MB, fense=4, resolution=1920x1200
 
-> drwxr-xr-x  3 root root 0 Apr 10 21:24 i915-GVTg_V4_4/   # This node with low_gm_size=128MB, high_gm_size=512MB, fense=4, resolution=1920x1200
+> drwxr-xr-x  3 root root 0 Apr 10 21:24 i915-GVTg_V5_4/   # This node with low_gm_size=128MB, high_gm_size=512MB, fense=4, resolution=1920x1200
 
-> drwxr-xr-x  3 root root 0 Apr 10 21:24 i915-GVTg_V4_8/   # This node with low_gm_size=64MB, high_gm_size=384MB, fense=4, resolution=1024x768
+> drwxr-xr-x  3 root root 0 Apr 10 21:24 i915-GVTg_V5_8/   # This node with low_gm_size=64MB, high_gm_size=384MB, fense=4, resolution=1024x768
 
 And you can check the detail description for each vgpu type,
 
-> root@gvtg-host:/sys/bus/pci/devices/0000:00:02.0/mdev_supported_types/i915-GVTg_V4_1# cat description
+> root@gvtg-host:/sys/bus/pci/devices/0000:00:02.0/mdev_supported_types/i915-GVTg_V5_1# cat description
 
 > low_gm_size: 512MB
 
@@ -409,11 +408,11 @@ Use Ubuntu as example, you can use the third-party tool to generate uuid like "u
 ## 5.3 Create VGPU (KVMGT only) ##
 Use the uuid you generated to create VGPU, notes: if you want to boot up multi guests, you can use echo "uuid" > "/sys/bus/pci/devices/0000:00:02.0/mdev_supported_types/i915-GVTg_V#ID_#Type/create", like below:
 
-> echo "a297db4a-f4c2-11e6-90f6-d3b88d6c9525" > "/sys/bus/pci/devices/0000:00:02.0/  mdev_supported_types/i915-GVTg_V4_4/create"
+> echo "a297db4a-f4c2-11e6-90f6-d3b88d6c9525" > "/sys/bus/pci/devices/0000:00:02.0/  mdev_supported_types/i915-GVTg_V5_4/create"
 
-> echo "a297de6a-f4c2-11e6-90f7-cb6a86ce449f" > "/sys/bus/pci/devices/0000:00:02.0/  mdev_supported_types/i915-GVTg_V4_4/create"
+> echo "a297de6a-f4c2-11e6-90f7-cb6a86ce449f" > "/sys/bus/pci/devices/0000:00:02.0/  mdev_supported_types/i915-GVTg_V5_4/create"
 
-> echo "a297deec-f4c2-11e6-90f8-c39f1ae774e5" > "/sys/bus/pci/devices/0000:00:02.0/  mdev_supported_types/i915-GVTg_V4_4/create"
+> echo "a297deec-f4c2-11e6-90f8-c39f1ae774e5" > "/sys/bus/pci/devices/0000:00:02.0/  mdev_supported_types/i915-GVTg_V5_4/create"
 
 Then all the vgpu directory you created can be found at "/sys/bus/pci/devices/0000:00:02.0/"
 
