@@ -46,7 +46,7 @@ A virtual GPU instance is maintained for each VM, with part of performance criti
 # 2 System Requirements #
 
 ## 2.1 Operating System Requirements  ##
-Ubuntu 16.04.3 has been fully validated as host, other Linux operating system like RHEL / Fedora are also OK.
+Ubuntu 16.04.4 has been fully validated as host, other Linux operating system like RHEL / Fedora are also OK.
 
 ## 2.2 Hardware Requirements  ##
 For client platforms, 5th, 6th or 7th Generation IntelÂ® Core Processor Graphics is required.
