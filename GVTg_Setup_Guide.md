@@ -104,7 +104,7 @@ If you use Ubuntu, you can generate the kernel debian package directly and insta
 
 > cd ..
 
-> dpkg -i linux-image-4.14.0+_4.14.0+-2_amd64.deb
+> dpkg -i linux-image-4.14.15+_4.14.15+-2_amd64.deb
 
 ## 3.3 Build Qemu ##
 
@@ -201,8 +201,8 @@ For KVMGT, Make sure the "i915.enable_gvt=1" exist in your menuentry, below is a
         else
             search --no-floppy --fs-uuid --set=root 106518cd-fb74-4048-81de-3ecee7ad74d4
         fi
-            linux   /boot/vmlinuz-4.14.0+ root=UUID=106518cd-fb74-4048-81de-3ecee7ad74d4 ro ignore_loglevel log_buf_len=128M console=ttyS0,115200,8n1 i915.enable_gvt=1 kvm.ignore_msrs=1 intel_iommu=on drm.debug=0
-            initrd  /boot/initrd.img-4.14.0+
+            linux   /boot/vmlinuz-4.14.15+ root=UUID=106518cd-fb74-4048-81de-3ecee7ad74d4 ro ignore_loglevel log_buf_len=128M console=ttyS0,115200,8n1 i915.enable_gvt=1 kvm.ignore_msrs=1 intel_iommu=on drm.debug=0
+            initrd  /boot/initrd.img-4.14.15+
     }
 
 NOTICE: Since some Windows guest 3rd party application / tools (like GPU-Z / Passmark9.0) will trigger MSR read / write directly, if it access the unhanded msr register,  guest will trigger BSOD soon. So we added the "kvm.ignore_msrs=1" into grub for workaround.
@@ -225,8 +225,8 @@ For XenGT, make sure the "i915.enable_gvt=1" exist in your menuentry, below is a
 			search --no-floppy --fs-uuid --set=root 106518cd-fb74-4048-81de-3ecee7ad74d4
 		fi
 		multiboot   /boot/xen-gvt.gz dom0_max_vcpus=2 dom0_mem=2048M iommu=1 loglvl=all guest_loglvl=all msi=1 conring_size=4M  console=com1 com1=115200,8n1 sync_console
-		module   /boot/vmlinuz-4.14.0+ root=UUID=106518cd-fb74-4048-81de-3ecee7ad74d4 ro ignore_loglevel intel_iommu=on log_buf_len=128M console=hvc0 drm.debug=0 i915.enable_gvt=1
-		module  /boot/initrd.img-4.14.0+
+		module   /boot/vmlinuz-4.14.15+ root=UUID=106518cd-fb74-4048-81de-3ecee7ad74d4 ro ignore_loglevel intel_iommu=on log_buf_len=128M console=hvc0 drm.debug=0 i915.enable_gvt=1
+		module  /boot/initrd.img-4.14.15+
 	}
 
 # 4 Guest Setup #
