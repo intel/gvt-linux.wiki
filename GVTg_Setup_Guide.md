@@ -365,7 +365,7 @@ Except Tightvnc, there are some other alternatives, which were not validated by 
 
 # 5 Basic Usage #
 ## 5.1 Check mdev Module (KVMGT only) ##
-After you boot up you host to GVT-g menuentry, you make sure the "mdev_supported_types" node with differenct vgpu type existed(The "V#ID" represent the corresponding platform, "V4" means it is "Broadwell" platform, "V5" means it is "Skylake" or "Kabylake" platform), the example as below
+After you boot up you host to GVT-g menuentry, you make sure the "mdev_supported_types" node with differenct vgpu type existed, the example as below:
 > root@gvtg-host:~# ll /sys/bus/pci/devices/0000:00:02.0/mdev_supported_types/
 
 > total 0
@@ -415,6 +415,21 @@ Use the uuid you generated to create VGPU, notes: if you want to boot up multi g
 > echo "a297deec-f4c2-11e6-90f8-c39f1ae774e5" > "/sys/bus/pci/devices/0000:00:02.0/  mdev_supported_types/i915-GVTg_V5_4/create"
 
 Then all the vgpu directory you created can be found at "/sys/bus/pci/devices/0000:00:02.0/"
+
+I915-GVTg_V5_4 is a vGPU type name. Name I915-GVTg_Vx_y is used to represent different vGPU type. In the type name, ‘x’ means Intel GPU generation. V4 is Intel GPU GEN8 and V5 is Intel GPU GEN9. ‘y’ means this type of vGPU’s weight in GVT scheduling. GVT uses weight based round robin schedule policy. vGPU with higher weight value will get more physical GPU time slices. ‘y’ also indicates the resource assigned to this type of vGPU. Here is the mapping of ‘y’ and assigned GPU resource.
+
+	y	aperture memory size		hidden memory size		fence size
+
+	-------------------------------------------------------------------------------------------------------------
+
+	8	64				384				4
+
+	4	128				512				4
+
+	2	256				1024				4
+
+	1	512				2048				4
+
 
 ## 5.4 Remove VGPU (KVMGT only) ##
 If you want to remove one vgpu you create, you need to "echo 1 > remove" at the vgpu directory and created, the example as below:
