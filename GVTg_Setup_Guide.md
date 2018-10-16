@@ -62,8 +62,8 @@ Use Ubuntu as an example, there are some software package needed by host environ
 
 ## 3.1 Source Repositories ##
 
-	GVT-g kernel: https://github.com/intel/gvt-linux/  (branch: gvt-stable-4.14)
-	QEMU: https://github.com/intel/igvtg-qemu  (branch: stable-2.10.0)
+	GVT-g kernel: https://github.com/intel/gvt-linux/  (branch: gvt-stable-4.17)
+	QEMU: https://github.com/intel/igvtg-qemu  (branch: stable-2.12.0)
 	Xen : https://github.com/intel/igvtg-xen (branch: xengt-stable-4.10)
 
 NOTICE: For KVMGT, you also can use the current upstream Linux kernel and QEMU directly since all the enabling patches have been upstreamed.
@@ -90,7 +90,7 @@ For Fedora or RHEL you should make the similar changes in "dracut".
 
 > cd gvt-linux
 
-> git checkout gvt-stable-4.14
+> git checkout gvt-stable-4.17
 
 > echo ""|make oldconfig
 
@@ -115,7 +115,7 @@ Please follow chapter 3.3.1 for KVMGT setup and chapter 3.3.2 for XenGT setup.
 
 > cd igvtg-qemu
 
-> git checkout stable-2.10.0
+> git checkout stable-2.12.0
 
 > git submodule update --init roms/seabios
 
@@ -164,7 +164,7 @@ Please follow chapter 3.3.1 for KVMGT setup and chapter 3.3.2 for XenGT setup.
 
 > cd igvtg-qemu
 
-> git checkout stable-2.10.0
+> git checkout stable-2.12.0
 
 > cd ..
 
@@ -201,8 +201,8 @@ For KVMGT, Make sure the "i915.enable_gvt=1" exist in your menuentry, below is a
         else
             search --no-floppy --fs-uuid --set=root 106518cd-fb74-4048-81de-3ecee7ad74d4
         fi
-            linux   /boot/vmlinuz-4.14.15+ root=UUID=106518cd-fb74-4048-81de-3ecee7ad74d4 ro ignore_loglevel log_buf_len=128M console=ttyS0,115200,8n1 i915.enable_gvt=1 kvm.ignore_msrs=1 intel_iommu=on drm.debug=0
-            initrd  /boot/initrd.img-4.14.15+
+            linux   /boot/vmlinuz-4.17+ root=UUID=106518cd-fb74-4048-81de-3ecee7ad74d4 ro ignore_loglevel log_buf_len=128M console=ttyS0,115200,8n1 i915.enable_gvt=1 kvm.ignore_msrs=1 intel_iommu=on drm.debug=0
+            initrd  /boot/initrd.img-4.17+
     }
 
 NOTICE: Since some Windows guest 3rd party application / tools (like GPU-Z / Passmark9.0) will trigger MSR read / write directly, if it access the unhanded msr register,  guest will trigger BSOD soon. So we added the "kvm.ignore_msrs=1" into grub for workaround.
@@ -225,8 +225,8 @@ For XenGT, make sure the "i915.enable_gvt=1" exist in your menuentry, below is a
 			search --no-floppy --fs-uuid --set=root 106518cd-fb74-4048-81de-3ecee7ad74d4
 		fi
 		multiboot   /boot/xen-gvt.gz dom0_max_vcpus=2 dom0_mem=2048M iommu=1 loglvl=all guest_loglvl=all msi=1 conring_size=4M  console=com1 com1=115200,8n1 sync_console
-		module   /boot/vmlinuz-4.14.15+ root=UUID=106518cd-fb74-4048-81de-3ecee7ad74d4 ro ignore_loglevel intel_iommu=on log_buf_len=128M console=hvc0 drm.debug=0 i915.enable_gvt=1
-		module  /boot/initrd.img-4.14.15+
+		module   /boot/vmlinuz-4.17+ root=UUID=106518cd-fb74-4048-81de-3ecee7ad74d4 ro ignore_loglevel intel_iommu=on log_buf_len=128M console=hvc0 drm.debug=0 i915.enable_gvt=1
+		module  /boot/initrd.img-4.17+
 	}
 
 # 4 Guest Setup #
