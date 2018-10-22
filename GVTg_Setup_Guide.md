@@ -46,10 +46,10 @@ A virtual GPU instance is maintained for each VM, with part of performance criti
 # 2 System Requirements #
 
 ## 2.1 Operating System Requirements  ##
-Ubuntu 16.04.4 has been fully validated as host, other Linux operating system like RHEL / Fedora are also OK.
+Ubuntu 18.04. has been fully validated as host, other Linux operating system like RHEL / Fedora are also OK.
 
 ## 2.2 Hardware Requirements  ##
-For client platforms, 5th, 6th or 7th Generation IntelÂ® Core Processor Graphics is required.
+For client platforms, 5th, 6th, 7th or 7th SoC Generation IntelÂ® Core Processor Graphics is required.
 For server platforms, E3_v4, E3_v5 or E3_v6 Xeon Processor Graphics is required.
 
 ## 2.3 Library Dependence  ##
@@ -316,7 +316,7 @@ Except X11VNC, there are some other alternatives, which were not validated by us
 
 ## 4.2 Windows Guest Setup ##
 ### 4.2.1 Windows Version Support
-Win7-32 / Win7-64 / Win8.1-64 /Win10-RS1-64 are validated.
+Win7-32 / Win7-64 / Win8.1-64 /Win10-RS4-64 are validated.
 
 ### 4.2.2 Windows GFX Driver Support ###
 * After you boot up Windows guest, you can see two graphics card in "Device manager" 
@@ -325,9 +325,9 @@ Win7-32 / Win7-64 / Win8.1-64 /Win10-RS1-64 are validated.
 * Then you must install the Intel GFX driver for the Intel Graphics card to support OpenCL / OpenGL / DirectX9 / DirectX10/ DirectX11 / DirectX12 hardware acceleration .
  * You can get the Windows driver from [graphics drivers section](https://downloadcenter.intel.com/product/80939/Graphics-Drivers) of the Intel website. Depending on your Intel processor, the latest available driver versions as below:
     
-    Kabylake: 15.45.23.4860 
-    Skylake: 15.45.23.4860
-    Broadwell: 15.40.37.4835
+    Kabylake & Skylake Win10-RS4-64: 25.20.100.6326 
+    Kabylake & Skylake Win7-32 / Win7-64 / Win8.1-64: 15.45.23.4860
+    Broadwell: 15.40.41.5058
 
 NOTICE: After you install Windows GFX driver, you can see guest desktop by both QEMU and remote protocol. QEMU display the emulated driver and the remote protocol display the Intel GFX driver. BTW, There is a known issue that some 3D workload cannot run with hardware acceleration while both GFX card is available, so suggest to disable the emulated GFX card in "Device Manager" after you make sure the Intel GFX card is working.
 
