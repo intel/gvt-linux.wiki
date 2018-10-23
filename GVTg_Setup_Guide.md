@@ -104,7 +104,7 @@ If you use Ubuntu, you can generate the kernel debian package directly and insta
 
 > cd ..
 
-> dpkg -i linux-image-4.14.15+_4.14.15+-2_amd64.deb
+> dpkg -i linux-image-4.17.0+_4.17.0+-2_amd64.deb
 
 ## 3.3 Build Qemu ##
 
@@ -234,7 +234,7 @@ For XenGT, make sure the "i915.enable_gvt=1" exist in your menuentry, below is a
 ## 4.1 Linux Guest Setup ##
 
 ### 4.1.1 Linux Kernel Support ###
-You can prepare any version Ubuntu or any other Linux guest OS image manually. Then you can change the guest kernel to the same kernel as host, you also can download the stable version from https://www.kernel.org/ or use Ubuntu16.10 or Fedora25 as guest OS (with 4.8 kernel which is support GVT-g) directly.
+You can prepare any version Ubuntu or any other Linux guest OS image manually. Then you can change the guest kernel to the same kernel as host, you also can download the stable version from https://www.kernel.org/ or use Ubuntu18.04 guest OS kernel directly.
 
 ### 4.1.2 Linux Intel GFX Card Support ###
 * We need to make the special X11 configuration change for Linux guest to use the Intel graphics card as a display card .
