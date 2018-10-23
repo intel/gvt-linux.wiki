@@ -40,7 +40,7 @@ We have four recommend methods to connect VM with local display, "spicy", "gtk",
 ## a. SPICY ##
 "SPICY" is the spice client test application.
 
-The usage is to add the display option "-display egl-headless -spice disable-ticketing,port=<num>" and add "x-display=on,x-igd-opregion=on" into vgpu option ("-device vfio-pci,sysfsdev=xxx,..") into create VM command, the example of create VM script as below:
+The usage is to add the display option "-display egl-headless -spice disable-ticketing,port=<num>" and add "display=on,x-igd-opregion=on" into vgpu option ("-device vfio-pci,sysfsdev=xxx,..") into create VM command, the example of create VM script as below:
 
        /usr/bin/qemu-system-x86_64 \
         -m 2048 -smp 2 -M pc \
@@ -54,7 +54,7 @@ The usage is to add the display option "-display egl-headless -spice disable-tic
         -machine kernel_irqchip=on \
         -global PIIX4_PM.disable_s3=1 -global PIIX4_PM.disable_s4=1 \
         -cpu host -usb -usbdevice tablet \
-        -device vfio-pci,sysfsdev=/sys/bus/pci/devices/0000:00:02.0/59c57b6c-13ee-4055-846e-e4d3dc55d389,x-display=on,x-igd-opregion=on
+        -device vfio-pci,sysfsdev=/sys/bus/pci/devices/0000:00:02.0/59c57b6c-13ee-4055-846e-e4d3dc55d389,display=on,x-igd-opregion=on
 
 Then you can connect VM by below command ("5910" is the port number you used for create VM):
 
@@ -65,7 +65,7 @@ And the VM desktop will be showed in spicy windows.
 ## b. GTK ##
 "GTK" is a build-in UI in Qemu for VM display.
 
-The usage is to add the display option "-display gtk,gl=on" and add "x-display=on,x-igd-opregion=on" into vgpu option ("-device vfio-pci,sysfsdev=xxx,..") into create VM command, the example of create VM script as below:
+The usage is to add the display option "-display gtk,gl=on" and add "display=on,x-igd-opregion=on" into vgpu option ("-device vfio-pci,sysfsdev=xxx,..") into create VM command, the example of create VM script as below:
 
        /usr/bin/qemu-system-x86_64 \
         -m 2048 -smp 2 -M pc \
@@ -79,14 +79,14 @@ The usage is to add the display option "-display gtk,gl=on" and add "x-display=o
         -machine kernel_irqchip=on \
         -global PIIX4_PM.disable_s3=1 -global PIIX4_PM.disable_s4=1 \
         -cpu host -usb -usbdevice tablet \
-        -device vfio-pci,sysfsdev=/sys/bus/pci/devices/0000:00:02.0/59c57b6c-13ee-4055-846e-e4d3dc55d389,x-display=on,x-igd-opregion=on
+        -device vfio-pci,sysfsdev=/sys/bus/pci/devices/0000:00:02.0/59c57b6c-13ee-4055-846e-e4d3dc55d389,display=on,x-igd-opregion=on
 
 Then the VM desktop will be showed in Qemu windows directly.
 
 ## c. VNC ##
 "VNC" is a 3rd party remote access software.
 
-The usage is to add the display option  "-display egl-headless vnc :<num>" and add "x-display=on,x-igd-opregion=on" into vgpu option vgpu option ("-device vfio-pci,sysfsdev=xxx,..") into create VM command, the example of create VM script as below:
+The usage is to add the display option  "-display egl-headless vnc :<num>" and add "display=on,x-igd-opregion=on" into vgpu option vgpu option ("-device vfio-pci,sysfsdev=xxx,..") into create VM command, the example of create VM script as below:
 
        /usr/bin/qemu-system-x86_64 \
        -m 2048 -smp 2 -M pc \
@@ -101,7 +101,7 @@ The usage is to add the display option  "-display egl-headless vnc :<num>" and a
        -machine kernel_irqchip=on \
        -global PIIX4_PM.disable_s3=1 -global PIIX4_PM.disable_s4=1 \
        -cpu host -usb -usbdevice tablet \
-       -device vfio-pci,sysfsdev=/sys/bus/pci/devices/0000:00:02.0/59c57b6c-13ee-4055-846e-e4d3dc55d389,x-display=on,x-igd-opregion=on
+       -device vfio-pci,sysfsdev=/sys/bus/pci/devices/0000:00:02.0/59c57b6c-13ee-4055-846e-e4d3dc55d389,display=on,x-igd-opregion=on
 
 Then you can connect VM by below command ("1" is the port number you used for create VM):
 
@@ -187,7 +187,7 @@ We can add the spicy related, the example of create VM script as below:
            <qemu:arg value='-set'/>
            <qemu:arg value='device.hostdev0.x-igd-opregion=on'/>
            <qemu:arg value='-set'/>
-           <qemu:arg value='device.hostdev0.x-display=on'/>
+           <qemu:arg value='device.hostdev0.display=on'/>
            <qemu:arg value='-display'/>
            <qemu:arg value='egl-headless'/>
          </qemu:commandline>
