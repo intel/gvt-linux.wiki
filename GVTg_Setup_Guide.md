@@ -243,7 +243,7 @@ You can prepare any version Ubuntu or any other Linux guest OS image manually. T
 
         Section "Device"
                 Identifier  "intel"
-                Driver      "intel"
+                Driver      "modesetting"
                 BusID       "PCI:0:4:0"  # Sample: "PCI:0:2:0"
         EndSection
         Section "Screen"
