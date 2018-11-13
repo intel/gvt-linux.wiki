@@ -43,7 +43,7 @@ Intel GVT-d is one flavor of graphics virtualization approaches also names as In
 # 2 System Requirements #
 
 ## 2.1 Operating System Requirements  ##
-Ubuntu 16.04.1 has been fully validated as host, other Linux operating system like RHEL with 4.X kernel is also OK.
+Ubuntu 18.04 has been fully validated as host, other Linux operating system like RHEL with 4.X kernel is also OK.
 
 ## 2.2 Hardware Requirements  ##
 For client platforms, 5th, 6th or 7th Generation IntelÂ® Core Processor Graphics is required.
@@ -157,8 +157,8 @@ For GVT-d KVM, Make sure the "intel_iommu=on" exist in your menuentry, below is 
         else
             search --no-floppy --fs-uuid --set=root 106518cd-fb74-4048-81de-3ecee7ad74d4
         fi
-            linux   /boot/vmlinuz-4.14.0+ root=UUID=106518cd-fb74-4048-81de-3ecee7ad74d4 ro ignore_loglevel log_buf_len=128M console=ttyS0,115200,8n1 kvm.ignore_msrs=1 intel_iommu=on
-            initrd  /boot/initrd.img-4.14.0+
+            linux   /boot/vmlinuz-4.17.0+ root=UUID=106518cd-fb74-4048-81de-3ecee7ad74d4 ro ignore_loglevel log_buf_len=128M console=ttyS0,115200,8n1 kvm.ignore_msrs=1 intel_iommu=on
+            initrd  /boot/initrd.img-4.17.0+
     }
 
 NOTICE: Since some Windows guest 3rd party application / tools (like GPU-Z / Passmark9.0) will trigger MSR read / write directly, if it access the unhanded msr register,  guest will trigger BSOD soon. So we added the "kvm.ignore_msrs=1" into grub for workaround.
@@ -181,8 +181,8 @@ For GVT-d Xen, make sure the "modprobe.blacklist=i915 xen-pciback.passthrough=1 
 			search --no-floppy --fs-uuid --set=root 106518cd-fb74-4048-81de-3ecee7ad74d4
 		fi
 		multiboot   /boot/xen.gz dom0_max_vcpus=2 dom0_mem=2048M iommu=1 loglvl=all guest_loglvl=all msi=1 conring_size=4M  console=com1 com1=115200,8n1 sync_console
-		module   /boot/vmlinuz-4.14.0+ root=UUID=106518cd-fb74-4048-81de-3ecee7ad74d4 ro ignore_loglevel intel_iommu=on log_buf_len=128M console=hvc0  modprobe.blacklist=i915 xen-pciback.passthrough=1 xen-pciback.hide=(00:02.0)
-		module  /boot/initrd.img-4.14.0+
+		module   /boot/vmlinuz-4.17.0+ root=UUID=106518cd-fb74-4048-81de-3ecee7ad74d4 ro ignore_loglevel intel_iommu=on log_buf_len=128M console=hvc0  modprobe.blacklist=i915 xen-pciback.passthrough=1 xen-pciback.hide=(00:02.0)
+		module  /boot/initrd.img-4.17.0+
 	}
 
 # 4 Guest Setup #
@@ -190,7 +190,7 @@ For GVT-d Xen, make sure the "modprobe.blacklist=i915 xen-pciback.passthrough=1 
 ## 4.1 Linux Guest Setup ##
 
 ### 4.1.1 Linux Kernel Support ###
-You can prepare any version Ubuntu or any other Linux guest OS image manually. Then you can change the guest kernel to the same kernel as host, you also can download the stable version from https://www.kernel.org/ or use Ubuntu16.10 or Fedora25 as guest OS (with 4.8 kernel which is support GVT-g) directly.
+You can prepare any version Ubuntu or any other Linux guest OS image manually. Then you can change the guest kernel to the same kernel as host, you also can download the stable version from https://www.kernel.org/ or use Ubuntu18.04 guest OS kernel directly.
 
 ### 4.1.2 Linux Intel GFX Card Support ###
 * We need to make the special X11 configuration change for Linux guest to use the Intel graphics card as a display card .
@@ -272,7 +272,7 @@ Except X11VNC, there are some other alternatives, which were not validated by us
 
 ## 4.2 Windows Guest Setup ##
 ### 4.2.1 Windows Version Support
-Win7-32 / Win7-64 / Win8.1-64 /Win10-RS1-64 are validated.
+Win7-32 / Win7-64 / Win8.1-64 /Win10-RS4-64 are validated.
 
 ### 4.2.2 Windows GFX Driver Support ###
 * After you boot up Windows guest, you can see two graphics card in "Device manager" 
@@ -282,9 +282,9 @@ Win7-32 / Win7-64 / Win8.1-64 /Win10-RS1-64 are validated.
  * You can get the Windows driver from [graphics drivers section](https://downloadcenter.intel.com/product/80939/Graphics-Drivers) of the Intel websi
 te. Depending on your Intel processor, the latest available driver versions as below:
     
-    Kabylake: 15.45.23.4860 
-    Skylake: 15.45.23.4860
-    Broadwell: 15.40.34.4703
+    Kabylake & Skylake Win10-RS4-64: 25.20.100.6326 
+    Kabylake & Skylake Win7-32 / Win7-64 / Win8.1-64: 15.45.23.4860 
+    Broadwell: 15.40.41.5058
 
 NOTICE: After you install Windows GFX driver, you can see guest desktop by both QEMU and remote protocol. QEMU display the emulated driver and the remote protocol display the Intel GFX driver. BTW, There is a known issue that some 3D workload cannot run with hardware acceleration while both GFX card is available, so suggest to disable the emulated GFX card in "Device Manager" after you make sure the Intel GFX card is working.
 
