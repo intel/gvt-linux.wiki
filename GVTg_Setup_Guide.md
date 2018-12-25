@@ -275,9 +275,11 @@ NOTICE: After you change the display card to Intel graphics card, Qemu will come
 ### 4.1.3 Linux Remote Protocol Support ###
 We suggest to use the [X11VNC](http://www.karlrunge.com/x11vnc/) as the remote protocol to validation which has been validated by us.
 
-Use Ubuntu as example, to support X11VNC, you must install the xhost in guest first, the xhost program is used to add and delete host names or user names to the list allowed to make connections to the X server, you must make some configuration for lightdm, the example as below:
+Use Ubuntu as example, to support X11VNC, you must install the xhost in guest first, the xhost program is used to add and delete host names or user names to the list allowed to make connections to the X server, you must make some configuration for lightdm or gdm.
 
-    root@gvtg-host:~# cat /etc/profile.d/lightdm_display.sh
+For gdm you just need to prepare a script in profile.d for xhost, as below:
+
+    root@gvtg-host:~# cat /etc/profile.d/xhost_display.sh
     #!/bin/bash
         export DISPLAY=:0
 
@@ -285,16 +287,18 @@ Use Ubuntu as example, to support X11VNC, you must install the xhost in guest fi
             xhost +local:
         fi
 
-    root@gvtg-host:~# chmod +x /etc/profile.d/lightdm_display.sh
+    root@gvtg-host:~# chmod +x /etc/profile.d/xhost_display.sh
+
+For lightdm, you also need to add the xhost configuration in lightdm configuration, as below:
 
     root@gvtg-host:~# cat /etc/lightdm/lightdm.conf
         [SeatDefaults]
         greeter-session=unity-greeter
         user-session=ubuntu
-        greeter-setup-script=/etc/profile.d/lightdm_display.sh
-        session-setup-script=/etc/profile.d/lightdm_display.sh
+        greeter-setup-script=/etc/profile.d/xhost_display.sh
+        session-setup-script=/etc/profile.d/xhost_display.sh
 
-After you complete the lightdm configuration, you can run the X11VNC service in guest by following commands or similar commands:
+After you complete the lightdm or gdm configuration, you can restart guest and run the X11VNC service in guest by following commands or similar commands:
 
 > x11vnc -display :0 -forever -bg -repeat -nowf -o ~/.vnc/x11vnc.log -rfbport 5900
 
