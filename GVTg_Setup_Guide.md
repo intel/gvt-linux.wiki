@@ -139,6 +139,8 @@ Please follow chapter 3.3.1 for KVMGT setup and chapter 3.3.2 for XenGT setup.
 
 > &nbsp;&nbsp;&nbsp;          --enable-opengl     \
 
+> &nbsp;&nbsp;&nbsp;          --enable-gtk     \
+
 > &nbsp;&nbsp;&nbsp;          --target-list=x86_64-softmmu
 
 > make -j8
