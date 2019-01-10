@@ -26,13 +26,13 @@ Build the "local display" environment including below steps:
 ## a. Prepare for build ##
 Install the needed libraries for local display, as below:
 
-apt-get install libepoxy-dev libdrm-dev libgbm-dev spice-client-gtk libegl1-mesa-dev libgtk2.0-dev
+apt-get install libepoxy-dev libdrm-dev libgbm-dev spice-client-gtk libegl1-mesa-dev libgtk2.0-dev libgtk-3-dev
 
 ## b. Build Kernel for KVMGT ## 
-The "dma-buf" related patches have been checked in Intel "gvt-linux" kernel at "gvt-stable-4.14" and "gvt-staging" branchss, the build kernel step follow https://github.com/intel/gvt-linux/wiki/GVTg_Setup_Guide#32-build-kernel.
+The "dma-buf" related patches have been checked in Intel "gvt-linux" kernel at "gvt-stable-4.14", "gvt-stable-4.17" and "gvt-staging" branches, the build kernel step follow https://github.com/intel/gvt-linux/wiki/GVTg_Setup_Guide#32-build-kernel.
 
 ## c. Build Qemu ##
-The "dma-buf" enabling patches have been checked in Intel "igvtg-qemu" Qemu at "gvt-stable-2.10.0" and "qa/dma_buf" branches, the build kernel step follow https://github.com/intel/gvt-linux/wiki/GVTg_Setup_Guide#331-build-qemu-for-kvmgt.
+The "dma-buf" enabling patches have been checked in Intel "igvtg-qemu" Qemu branches (you also can download the latest qemu from [qemu.git](git://git.qemu.org/qemu.git)), the build kernel step follow https://github.com/intel/gvt-linux/wiki/GVTg_Setup_Guide#331-build-qemu-for-kvmgt.
 
 # 3 Usage # 
 We have four recommend methods to connect VM with local display, "spicy", "gtk", "vnc" and "libvirt".
