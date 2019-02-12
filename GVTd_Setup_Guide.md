@@ -61,7 +61,7 @@ Use Ubuntu as an example, there are some software package needed by host environ
 
     Kernel: git://git.kernel.org/pub/scm/linux/kernel/git/stable/linux-stable.git
 	QEMU: git://git.qemu.org/qemu.git
-	Xen : git://xenbits.xen.org/xen.gi
+	Xen : git://xenbits.xen.org/xen.git
 
 
 
@@ -101,7 +101,7 @@ Please follow chapter 3.3.1 for GVT-d KVM setup and chapter 3.3.2 for GVT-d Xen 
 
 
 ### 3.3.2 Build Qemu & Xen for GVT-d Xen ###
-> git://xenbits.xen.org/xen.gi
+> git clone git://xenbits.xen.org/xen.git
 
 > cd xen
 
