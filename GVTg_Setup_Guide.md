@@ -55,7 +55,7 @@ For server platforms, E3_v4, E3_v5 or E3_v6 Xeon Processor Graphics is required.
 ## 2.3 Library Dependence  ##
 Use Ubuntu as an example, there are some software package needed by host environment setup, as below:
 
->  apt-get install git libfdt-dev libpixman-1-dev libssl-dev vim socat libsdl1.2-dev libspice-server-dev autoconf libtool xtightvncviewer tightvncserver x11vnc libsdl1.2-dev uuid-runtime uuid uml-utilities bridge-utils python-dev liblzma-dev libc6-dev libegl1-mesa-dev libepoxy-dev libdrm-dev libgbm-dev
+>  apt-get install git libfdt-dev libpixman-1-dev libssl-dev vim socat libsdl1.2-dev libspice-server-dev autoconf libtool xtightvncviewer tightvncserver x11vnc libsdl1.2-dev uuid-runtime uuid uml-utilities bridge-utils python-dev liblzma-dev libc6-dev libegl1-mesa-dev libepoxy-dev libdrm-dev libgbm-dev libaio-dev libusb-1.0.0-dev
 
 
 # 3 Host Environment Setup #
@@ -124,6 +124,8 @@ Please follow chapter 3.3.1 for KVMGT setup and chapter 3.3.2 for XenGT setup.
 > &nbsp;&nbsp;&nbsp;          --enable-kvm            \
 
 > &nbsp;&nbsp;&nbsp;          --disable-xen           \
+
+> &nbsp;&nbsp;&nbsp;          --enable-libusb         \
 
 > &nbsp;&nbsp;&nbsp;          --enable-debug-info     \
 
