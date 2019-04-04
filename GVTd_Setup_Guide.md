@@ -357,7 +357,11 @@ For GVT-d Xen you can just create the network bridge by yourself.
 
 ## 5.6 Create VM ##
 ### 5.6.1 Create GVT-d KVM VM ###
+We have two methods to create VM, one is UPT mode (guest cannot local display in monitor), the other is legacy mode (guest can local display in monitor), the "legacy mode" was recommended.
+
 The example of create VM script as below :
+
+UPT mode:
 
     #! /bin/bash -x
         /usr/bin/qemu-system-x86_64 \
@@ -366,7 +370,23 @@ The example of create VM script as below :
         -smp 2 \
         -cpu host \
         -hda /home/img/win10-64.qcow2 \
-        -vga cirrus -device vfio-pci,host=00:02.0,id=hostdev0,bus=pci.0,addr=0x6 \
+        -vga cirrus \
+        -device vfio-pci,host=00:02.0,id=hostdev0,bus=pci.0,addr=0x6 \
+        -usb -usbdevice tablet \
+        -net nic,macaddr=00:16:3e:60:0a:50 -net tap,script=/etc/qemu-ifup \
+        -daemonize
+
+Legacy mode:
+
+    #! /bin/bash -x
+        /usr/bin/qemu-system-x86_64 \
+        -enable-kvm \ 
+        -m 2048 \
+        -smp 2 \
+        -cpu host \
+        -hda /home/img/win10-64.qcow2 \
+        -vga none -nographic \
+        -device vfio-pci,host=00:02.0,x-igd-gms=2,id=hostdev0,bus=pci.0,addr=0x2 \
         -usb -usbdevice tablet \
         -net nic,macaddr=00:16:3e:60:0a:50 -net tap,script=/etc/qemu-ifup \
         -daemonize
