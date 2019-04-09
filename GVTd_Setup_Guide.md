@@ -382,15 +382,16 @@ Legacy mode:
 
     #! /bin/bash -x
         /usr/bin/qemu-system-x86_64 \
-        -enable-kvm \ 
+        -enable-kvm \
         -m 2048 \
         -smp 2 \
         -cpu host \
         -hda /home/img/win10-64.qcow2 \
         -vga none -nographic \
-        -device vfio-pci,host=00:02.0,x-igd-gms=2,id=hostdev0,bus=pci.0,addr=0x2 \
+        -device vfio-pci,host=00:02.0,x-igd-gms=2,id=hostdev0,bus=pci.0,addr=0x2,x-igd-opregion=on \
         -usb -usbdevice tablet \
-        -net nic,macaddr=00:16:3e:60:0a:50 -net tap,script=/etc/qemu-ifup \
+        -vnc :2 \
+        -net nic,macaddr=00:16:3e:60:0a:50,addr=0x3 -net tap,script=/etc/qemu-ifup \
         -daemonize
 
 ### 5.6.2 Create GVT-d Xen VM ###
