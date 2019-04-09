@@ -73,7 +73,7 @@ Use Ubuntu as an example, there are some software package needed by host environ
 
 > git checkout master
 
-With the default kernel, Linux VM will trigger GPU hang/GPU reset while running 2D /3D application, which is a known issue with hypervisor KVM, so we can add the [disable stolen memory patch](https://lists.freedesktop.org/archives/intel-gfx/2017-April/125018.html) to resolve this problem.
+With the default kernel, Linux VM will trigger GPU hang/GPU reset while running 2D /3D application, which is a known issue with hypervisor KVM, so we can add the [disable stolen memory patch](https://lists.freedesktop.org/archives/intel-gfx/2017-April/125018.html) to resolve this problem (If you don't want to add this patch to kernel, you also can enable stolen memory patch in Qemu side, as section 3.3).
 
 > echo ""|make oldconfig
 
@@ -90,6 +90,8 @@ Please follow chapter 3.3.1 for GVT-d KVM setup and chapter 3.3.2 for GVT-d Xen 
 > cd qemu
 
 > git checkout master
+
+> git revert 93587e3af3a // enable stolen memory patch if you didn't do it in kernel side
 
 > ./configure --prefix=/usr       \
 
