@@ -34,13 +34,15 @@ Skylake NUC
 ## 2.3 Third Party Tools ##
 There are some third party software packages needed by host environment setup, as below:
 
+>  apt-get update
+
 >  apt-get install libssl-dev vim libsdl1.2-dev xtightvncviewer tightvncserver x11vnc libsdl1.2-dev uml-utilities bridge-utils python-dev arp-scan nmap qemu qemu-utils qemu-system
 
 
 # 3 Host Environment Setup #
 
 ## 3.1 BIOS Support ##
-Make sure "Virtualization Technology for Directed I/O" option is enabled in your BIOS 
+Make sure "Virtualization Technology for Directed I/O" option is enabled in your BIOS. 
 
 
 ## 3.2 Grub Update ##
