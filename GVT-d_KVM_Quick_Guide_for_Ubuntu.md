@@ -148,9 +148,9 @@ You need to unbind USB device in host as below (since Signal processing device a
 
 > 0000:00:14.0 USB controller [0c03]: Intel Corporation Sunrise Point-LP USB 3.0 xHCI Controller [8086:9d2f] (rev 21)
 
-Thus it can be seen,USB device (0000:00:02.0,vendor & device ID 8086:9d2f)
+Thus it can be seen,USB device (0000:00:14.0,vendor & device ID 8086:9d2f)
 
-> root@gvtd-host:~# echo 0000:00:02.0 > /sys/bus/pci/devices/0000:00:02.0/driver/unbind
+> root@gvtd-host:~# echo 0000:00:14.0 > /sys/bus/pci/devices/0000:00:14.0/driver/unbind
 
 > root@gvtd-host:~# echo 8086 9d2f > /sys/bus/pci/drivers/vfio-pci/new_id
 
@@ -158,9 +158,9 @@ Thus it can be seen,USB device (0000:00:02.0,vendor & device ID 8086:9d2f)
 
 > 0000:00:14.2 Signal processing controller [1180]: Intel Corporation Sunrise Point-LP Thermal subsystem [8086:9d31] (rev 21)
 
-Thus it can be seen,Signal processing device (0000:00:02.0,vendor & device ID 8086:9d31)
+Thus it can be seen,Signal processing device (0000:00:14.2,vendor & device ID 8086:9d31)
 
-> root@gvtd-host:~# echo 0000:00:02.0 > /sys/bus/pci/devices/0000:00:02.0/driver/unbind
+> root@gvtd-host:~# echo 0000:00:14.2 > /sys/bus/pci/devices/0000:00:14.2/driver/unbind
 
 > root@gvtd-host:~# echo 8086 9d31 > /sys/bus/pci/drivers/vfio-pci/new_id
 
