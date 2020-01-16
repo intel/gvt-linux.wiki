@@ -46,10 +46,11 @@ A virtual GPU instance is maintained for each VM, with part of performance criti
 # 2 System Requirements #
 
 ## 2.1 Operating System Requirements  ##
-Ubuntu 18.04. has been fully validated as host, other Linux operating system like RHEL / Fedora are also OK.
+Ubuntu 18.04.1 has been fully validated as host, other Linux operating system like RHEL / Fedora are also OK.
 
 ## 2.2 Hardware Requirements  ##
-For client platforms, 5th, 6th, 7th or 7th SoC Generation IntelÂ® Core Processor Graphics is required.
+For client platforms, 5th, 6th, 7th, 8th or 7th SoC Generation IntelÂ® Core Processor Graphics is required.
+
 For server platforms, E3_v4, E3_v5 or E3_v6 Xeon Processor Graphics is required.
 
 ## 2.3 Library Dependence  ##
@@ -62,13 +63,13 @@ Use Ubuntu as an example, there are some software package needed by host environ
 
 ## 3.1 Source Repositories ##
 
-	GVT-g kernel: https://github.com/intel/gvt-linux/  (branch: gvt-stable-4.17)
+	GVT-g kernel: https://github.com/intel/gvt-linux/  (branch: gvt-staging or gvt-stable-4.17)
 	QEMU: https://github.com/intel/igvtg-qemu  (branch: stable-2.12.0)
 	Xen : https://github.com/intel/igvtg-xen (branch: xengt-stable-4.10)
 
-NOTICE: For KVMGT, you also can use the current upstream Linux kernel and QEMU directly since all the enabling patches have been upstreamed.
+NOTICE: For KVMGT, you also can use the current upstream Linux kernel (https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/) and QEMU (https://git.qemu.org/git/qemu.git) directly since all the enabling patches have been upstreamed. 
 
-For XenGT, you must use the repositories we provided.
+For XenGT, you must use the repositories we provided and it will not be updated anymore.
 
 ## 3.2 Build Kernel ##
 ### 3.2.1 Build the initrd (initial ramdisk)  ###
@@ -205,7 +206,7 @@ For KVMGT, Make sure the "i915.enable_gvt=1" exist in your menuentry, below is a
         else
             search --no-floppy --fs-uuid --set=root 106518cd-fb74-4048-81de-3ecee7ad74d4
         fi
-            linux   /boot/vmlinuz-4.17+ root=UUID=106518cd-fb74-4048-81de-3ecee7ad74d4 ro ignore_loglevel log_buf_len=128M console=ttyS0,115200,8n1 i915.enable_gvt=1 kvm.ignore_msrs=1 intel_iommu=on drm.debug=0
+            linux   /boot/vmlinuz-4.17+ root=UUID=106518cd-fb74-4048-81de-3ecee7ad74d4 ro ignore_loglevel log_buf_len=128M console=ttyS0,115200,8n1 i915.enable_gvt=1 kvm.ignore_msrs=1 intel_iommu=igfx_off drm.debug=0
             initrd  /boot/initrd.img-4.17+
     }
 
@@ -333,9 +334,11 @@ Win7-32 / Win7-64 / Win8.1-64 /Win10-RS4-64 are validated.
 * Then you must install the Intel GFX driver for the Intel Graphics card to support OpenCL / OpenGL / DirectX9 / DirectX10/ DirectX11 / DirectX12 hardware acceleration .
  * You can get the Windows driver from [graphics drivers section](https://downloadcenter.intel.com/product/80939/Graphics-Drivers) of the Intel website. Depending on your Intel processor, the latest available driver versions as below:
     
-    Kabylake & Skylake Win10-RS4-64: 25.20.100.6326 
-    Kabylake & Skylake Win7-32 / Win7-64 / Win8.1-64: 15.45.23.4860
-    Broadwell: 15.40.41.5058
+    Kabylake & Skylake & Coffeelake Win10-RS4-64: 26.20.100.7584 
+
+    Kabylake & Skylake  Win7-32 / Win7-64 / Win8.1-64: 15.45.23.4860
+
+    Broadwell: 15.40.44.5107
 
 NOTICE: After you install Windows GFX driver, you can see guest desktop by both QEMU and remote protocol. QEMU display the emulated driver and the remote protocol display the Intel GFX driver. BTW, There is a known issue that some 3D workload cannot run with hardware acceleration while both GFX card is available, so suggest to disable the emulated GFX card in "Device Manager" after you make sure the Intel GFX card is working.
 
