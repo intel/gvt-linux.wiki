@@ -284,9 +284,11 @@ Win7-32 / Win7-64 / Win8.1-64 /Win10-RS4-64 are validated.
  * You can get the Windows driver from [graphics drivers section](https://downloadcenter.intel.com/product/80939/Graphics-Drivers) of the Intel websi
 te. Depending on your Intel processor, the latest available driver versions as below:
     
-    Kabylake & Skylake Win10-RS4-64: 25.20.100.6326 
-    Kabylake & Skylake Win7-32 / Win7-64 / Win8.1-64: 15.45.23.4860 
-    Broadwell: 15.40.41.5058
+    Kabylake & Skylake & Coffeelake Win10-64: 26.20.100.7985
+
+    Skylake Win7-32 / Win7-64 / Win8.1-64: 15.45.31.5127
+
+    Broadwell: 15.40.45.5126
 
 NOTICE: After you install Windows GFX driver, you can see guest desktop by both QEMU and remote protocol. QEMU display the emulated driver and the remote protocol display the Intel GFX driver. BTW, There is a known issue that some 3D workload cannot run with hardware acceleration while both GFX card is available, so suggest to disable the emulated GFX card in "Device Manager" after you make sure the Intel GFX card is working.
 
