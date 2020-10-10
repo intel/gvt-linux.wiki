@@ -377,23 +377,11 @@ Except Tightvnc, there are some other alternatives, which were not validated by 
 # 5 Basic Usage #
 ## 5.1 Check mdev Module (KVMGT only) ##
 After you boot up you host to GVT-g menuentry, you make sure the "mdev_supported_types" node with differenct vgpu type existed, the example as below:
-> root@gvtg-host:~# ll /sys/bus/pci/devices/0000:00:02.0/mdev_supported_types/
+> root@gvtg-host:~# ls /sys/bus/pci/devices/0000:00:02.0/mdev_supported_types/
 
-> total 0
+> i915-GVTg_V5_1  i915-GVTg_V5_2  i915-GVTg_V5_4  i915-GVTg_V5_8
 
-> drwxr-xr-x  5 root root 0 Apr 10 21:24 ./
-
-> drwxr-xr-x 12 root root 0 Apr 10 20:04 ../
-
-> drwxr-xr-x  3 root root 0 Apr 10 21:24 i915-GVTg_V5_1/  $ This node with low_gm_size=512MB, high_gm_size=2048MB, fense=4, resolution=1920x1200
-
-> drwxr-xr-x  3 root root 0 Apr 10 21:24 i915-GVTg_V5_2/  # This node with low_gm_size=256MB, high_gm_size=1024MB, fense=4, resolution=1920x1200
-
-> drwxr-xr-x  3 root root 0 Apr 10 21:24 i915-GVTg_V5_4/   # This node with low_gm_size=128MB, high_gm_size=512MB, fense=4, resolution=1920x1200
-
-> drwxr-xr-x  3 root root 0 Apr 10 21:24 i915-GVTg_V5_8/   # This node with low_gm_size=64MB, high_gm_size=384MB, fense=4, resolution=1024x768
-
-And you can check the detail description for each vgpu type,
+And you can check the description for each vgpu type, the example as below:
 
 > root@gvtg-host:/sys/bus/pci/devices/0000:00:02.0/mdev_supported_types/i915-GVTg_V5_1# cat description
 
@@ -404,6 +392,10 @@ And you can check the detail description for each vgpu type,
 > fence: 4
 
 > resolution: 1920x1200
+
+> weight: 16
+
+
 
 ## 5.2 Generate the uuid for create VGPU (KVMGT only) ##
 Use Ubuntu as example, you can use the third-party tool to generate uuid like "uuid", "uuidgen", if we need to create 3 VM, we must create 3 uuid for 3 VGPU, like below:
@@ -429,17 +421,17 @@ Then all the vgpu directory you created can be found at "/sys/bus/pci/devices/00
 
 I915-GVTg_V5_4 is a vGPU type name. Name I915-GVTg_Vx_y is used to represent different vGPU type. In the type name, ‘x’ means Intel GPU generation. V4 is Intel GPU GEN8 and V5 is Intel GPU GEN9. ‘y’ means this type of vGPU’s weight in GVT scheduling. GVT uses weight based round robin schedule policy. vGPU with higher weight value will get more physical GPU time slices. ‘y’ also indicates the resource assigned to this type of vGPU. Here is the mapping of ‘y’ and assigned GPU resource.
 
-	y	aperture memory size		hidden memory size		fence size
+	y	aperture memory size		hidden memory size		fence size		weight
 
 	-------------------------------------------------------------------------------------------------------------
 
-	8	64				384				4
+	8	64				384				4			2
 
-	4	128				512				4
+	4	128				512				4			4
 
-	2	256				1024				4
+	2	256				1024				4			8
 
-	1	512				2048				4
+	1	512				2048				4			16
 
 
 ## 5.4 Remove VGPU (KVMGT only) ##
