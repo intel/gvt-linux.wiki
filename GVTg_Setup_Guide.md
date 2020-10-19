@@ -419,7 +419,7 @@ Use the uuid you generated to create VGPU, notes: if you want to boot up multi g
 
 Then all the vgpu directory you created can be found at "/sys/bus/pci/devices/0000:00:02.0/"
 
-I915-GVTg_V5_4 is a vGPU type name. Name I915-GVTg_Vx_y is used to represent different vGPU type. In the type name, ‘x’ means Intel GPU generation. V4 is Intel GPU GEN8 and V5 is Intel GPU GEN9. ‘y’ means this type of vGPU’s weight in GVT scheduling. GVT uses weight based round robin schedule policy. vGPU with higher weight value will get more physical GPU time slices. ‘y’ also indicates the resource assigned to this type of vGPU. Here is the mapping of ‘y’ and assigned GPU resource.
+I915-GVTg_V5_4 is a vGPU type name. Name I915-GVTg_Vx_y is used to represent different vGPU type: ‘x’ indicates Intel GPU generation. That V4 is Intel GPU GEN8 and V5 is Intel GPU GEN9; ‘y’ is the type ID. The smaller the ID is, the more resource the type has. The detailed resource mapping to type is in below table. Each type has a ‘weight’ setting as well. vGPU with higher weight value will get more physical GPU time slices. 
 
 	y	aperture memory size		hidden memory size		fence size		weight
 
