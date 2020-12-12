@@ -275,7 +275,7 @@ BTW: The PCI ID was chosen by looking at the output of the "lspci" command.
 
 > 00:04.0 VGA compatible controller: Intel Corporation Broadwell-U Integrated Graphics (rev 0a)
 
-NOTICE: After you change the display card to Intel graphics card, Qemu will comes to black screen, you only can see guest desktop by remote protocal.
+NOTICE: After you change the display card to Intel graphics card, Qemu will come to black screen, you only can see guest desktop by remote protocol.
 
 ### 4.1.3 Linux Remote Protocol Support ###
 We suggest to use the [X11VNC](http://www.karlrunge.com/x11vnc/) as the remote protocol to validation which has been validated by us.
@@ -284,7 +284,7 @@ Use Ubuntu as example, to support X11VNC, you must install the xhost in guest fi
 
 For gdm you just need to prepare a script in profile.d for xhost, as below:
 
-    root@gvtg-host:~# cat /etc/profile.d/xhost_display.sh
+    root@gvtg-guest:~# cat /etc/profile.d/xhost_display.sh
     #!/bin/bash
         export DISPLAY=:0
 
@@ -292,11 +292,11 @@ For gdm you just need to prepare a script in profile.d for xhost, as below:
             xhost +local:
         fi
 
-    root@gvtg-host:~# chmod +x /etc/profile.d/xhost_display.sh
+    root@gvtg-vm:~# chmod +x /etc/profile.d/xhost_display.sh
 
 For lightdm, you also need to add the xhost configuration in lightdm configuration, as below:
 
-    root@gvtg-host:~# cat /etc/lightdm/lightdm.conf
+    root@gvtg-guest:~# cat /etc/lightdm/lightdm.conf
         [SeatDefaults]
         greeter-session=unity-greeter
         user-session=ubuntu
