@@ -1,0 +1,326 @@
+<p>Author: Tina Zhang (tina.zhang@intel.com); Terrence Xu (terrence.xu@intel.com)</p>
+<h1>Introduction</h1>
+<p>Intel® GVT-g has enabled a new mechanism to directly share guest framebuffer with the host side. With this feature, host user space can directly access guest framebuffers through dma-buf interface.</p>
+<p>This post aims to introduce the idea behind this feature as well as the sample usages, to help users better understand this mechanism and use it well for their projects and fancy innovations.</p>
+<h1>Rendering Guest Framebuffer in Host</h1>
+<p>Today, thanks to the Intel® GVT-g<sup>[1]</sup> project, multiple vGPUs can be created on Intel® processor graphics for shared GPU virtualization usages. Then, the next question would be how to efficiently deliver guest framebuffer to remote users. In the past, the guest remote protocol solution has been used a lot, which needs a remote protocol server installed in guest image, then users can access the VM’s desktop through remote protocol client applications.</p>
+<p>Besides this guest remote protocol solution, there is also a requirement on remoting guest framebuffer through host software stack, when guest remote protocol solution can’t apply (e.g. when considering cost cross different guest OSes, diagnostic purpose, etc.). Host-side rendering provides unified and consistent solution stack.</p>
+<p>Intel® GVT-g, as a full GPU virtualization solution, emulates GPU hardware resources including the display. This makes it possible for host to directly get the guest’s framebuffer memory address by decoding guest’s virtual display registers. So, new IOCTL ABIs proposed by this solution can be utilized by application developers to easily access and render guest framebuffer in their projects.</p>
+<h1>Sample Use Cases</h1>
+<p>Here are some typical use cases that the host-side rendering solution could apply.</p>
+<h2>Remote Display</h2>
+<p>This host-side rendering solution can be adopted in server-side for the remote desktop/cloud gaming usages or diagnostic purpose. With this solution, the host remote display protocol can directly access and stream guest framebuffers to remote clients.</p>
+<table border="1" cellpadding="0" cellspacing="0" width="0">
+	<tbody>
+		<tr>
+			<td style="width:460px;height:228px;">
+				<p><img alt="Remote desktop/cloud gaming usages" src="https://raw.githubusercontent.com/wiki/intel/gvt-linux/img/dmabuf1.png" style="width: 440px; height: 186px;"></p>
+				<p>Figure 1: Remote desktop/cloud gaming usages<sup>[3]</sup></p>
+			</td>
+		</tr>
+	</tbody>
+</table>
+<h2>Local Display</h2>
+<p>In client virtualization scenarios, host GPU mediator may directly configure guest framebuffer to a local display panel without composition. Meanwhile, another use case would be a host compositor directly map guest’s framebuffer as a surface which is then composited into some fancy effect through OpenGL.</p>
+<table border="1" cellpadding="0" cellspacing="0" width="0">
+	<tbody>
+		<tr>
+			<td style="width:312px;height:228px;">
+				<p><img src="https://raw.githubusercontent.com/wiki/intel/gvt-linux/img/dmabuf2.png" style="width: 298px; height: 212px;"></p>
+				<p>Figure 2: Rendering without composition<sup>[3]</sup></p>
+			</td>
+			<td style="width:312px;height:228px;">
+				<p><img src="https://raw.githubusercontent.com/wiki/intel/gvt-linux/img/dmabuf3.png" style="width: 298px; height: 212px;"></p>
+				<p>Figure 3: Rendering with composition<sup>[3]</sup></p>
+			</td>
+		</tr>
+	</tbody>
+</table>
+<p>&nbsp;</p>
+<h1>Design Ideas</h1>
+<p>The design aims to export guest framebuffer through a generic interface that user space can utilize, based on the existing Linux graphics stack. In order to achieve this, we choose the solution based on kernel dma-buf subsystem which works as a standard way provided by kernel to share DMA buffers and has been already supported by Linux graphics stacks. Besides, in user space, remote protocol, like SPICE<sup>[5]</sup>, has already supported using dma-buf file descriptor to reference a texture to do the local rendering. Multimedia framework like Gstreamer<sup>[6]</sup>, also supports streaming video through dma-buf interface. So the dma-buf interface is general enough to play with the existing software stacks.</p>
+<p>Figure-4 is the high-level architecture picture, which is based on VFIO mediated devices framework<sup>[7]</sup>. VFIO is a secure, user space driver framework, which can directly assign the physical I/O devices to VMs. Mediated device framework utilizing VFIO framework, which is used to mediate a physical I/O device into several virtual mediated devices which can be assigned to VMs. As the figure tells, the mechanism mainly works as a buffer exporter who exports the mediated device buffer as a dma-buf object with an installed file descriptor. Buffer users in the host side are working as the buffer importers. The blue components are brought in by the implementation of this mechanism, including the user interface defined in mediated device framework and the device specific implementations in the mediated device driver. Basically, the mediated device driver needs to implement the dma-buf operations for the exposed mediated device’s buffer and manage the SGT (scatter-gather table) which decides about the actual backing storage where this allocation happens.</p>
+<table border="1" cellpadding="0" cellspacing="0" width="0">
+	<tbody>
+		<tr>
+			<td style="width:500px;height:300px;">
+				<p><img src="https://raw.githubusercontent.com/wiki/intel/gvt-linux/img/dmabuf4.png" style="width: 480px; height: 266px;"></p>
+				<p>Figure 4: high-level architecture<sup>[3]</sup></p>
+			</td>
+		</tr>
+	</tbody>
+</table>
+<h1>User Space Interface</h1>
+<p>Two IOCTL ABIs are added for user space accessing vGPU’s framebuffers, based on VFIO mediated devices framework. They are VFIO_DEVICE_QUERY_GFX_PLANE for querying guest current framebuffer information and VFIO_DEVICE_GET_GFX_DMABUF used to return a dma-buf file descriptor of a specific guest framebuffer to user space.</p>
+<p>Usage Example:</p>
+<table border="1" cellpadding="0" cellspacing="0" width="0">
+	<tbody>
+		<tr>
+			<td style="width:624px;height:130px;">
+				<p><em>struct vfio_device_gfx_plane_info plane;</em></p>
+				<p><em>memset(&amp;probe, 0, sizeof(plane));</em></p>
+				<p><em>plane.argsz = sizeof(plane);</em></p>
+				<p><em>/* Probe to see if the mediate vGPU driver supports exposing guest framebuffer as dma-buf */</em></p>
+				<p><em>plane.flags = VFIO_GFX_PLANE_TYPE_PROBE | VFIO_GFX_PLANE_TYPE_DMABUF;</em></p>
+				<p><em>if (!ioctl(vdev-&gt;vbasedev.fd, VFIO_DEVICE_QUERY_GFX_PLANE, &amp;probe))</em></p>
+				<p><em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; /* Doesn’t support exposing buffer as dma-buf */</em></p>
+				<p><em>/* Get guest current framebuffer information including “dmabuf_id” field */</em></p>
+				<p><em>plane.flags = VFIO_GFX_PLANE_TYPE_DMABUF;</em></p>
+				<p><em>plane.drm_plane_type = plane_type;</em></p>
+				<p><em>ioctl(vdev-&gt;vbasedev.fd, VFIO_DEVICE_QUERY_GFX_PLANE, &amp;plane)</em></p>
+				<p><em>/* Then check if the framebuffer has the valid contents&nbsp; */</em></p>
+				<p><em>if (!plane.drm_format || !plane.size)</em></p>
+				<p><em>/* The contexts of this framebuffer is invalid. */</em></p>
+				<p><em>/* Get the file descriptor of the specific guest framebuffer and use it to...*/</em></p>
+				<p><em>ioctl(vdev-&gt;vbasedev.fd, VFIO_DEVICE_GET_GFX_DMABUF, &amp;plane.dmabuf_id);</em></p>
+			</td>
+		</tr>
+	</tbody>
+</table>
+<p>With the file descriptor, then let’s see how the sample use cases do to render the guest framebuffers through dma-buf interface.</p>
+<p>In server side, user space, e.g. Qemu, can first get the fd of an exposed guest framebuffer, and then sends it to the remote protocol server, e.g. SPICE server. The remote protocol server can directly access the buffer through the dma-buf file descriptor and use dma-buf specific APIs proposed by media framework (e.g. gst_dmabuf_* APIs proposed by GStreamer) to stream it to the remote clients.</p>
+<table border="1" cellpadding="0" cellspacing="0" width="0">
+	<tbody>
+		<tr>
+			<td style="width:548px;height:234px;">
+				<p><img src="https://raw.githubusercontent.com/wiki/intel/gvt-linux/img/dmabuf5.png" style="width: 548px; height: 234px;"></p>
+				<p>Figure 5: Remote desktop/cloud gaming usages based on dma-buf<sup>[3]</sup></p>
+			</td>
+		</tr>
+	</tbody>
+</table>
+<p>In client scenario, user space Qemu can get the file descriptor of an exposed guest framebuffer, then sends it to a display switcher, over UNIX domain socket. The display switcher is a user space application, which is using libdrm KMS APIs to control the local display panels. So, with the dma-buf file descriptor, the display switcher first needs to get a buffer handle according to the dma-buf file descriptor by using drmPrimeFDToHandle() and then creates a framebuffer object according to the buffer handle by using drmModeAddFB2WithModifiers(). At last, the framebuffer can be shown by invoking drmModeSetCrtc() with the framebuffer as the one of the input arguments.</p>
+<table border="1" cellpadding="0" cellspacing="0" width="0">
+	<tbody>
+		<tr>
+			<td style="width:568px;height:241px;">
+				<p><img src="https://raw.githubusercontent.com/wiki/intel/gvt-linux/img/dmabuf6.png" style="width: 568px; height: 241px;"></p>
+				<p>Figure 6: Rendering without composition based on dma-buf<sup>[3]</sup></p>
+			</td>
+		</tr>
+	</tbody>
+</table>
+<p>Similarly, for the client composition usage, Qemu gets the file descriptor of an exposed guest framebuffer and sends it to the host composter, where an EGLImage can be created with eglCreateImageKHR(), and later to be bound into a texture by glBindTexture(). At last, the guest’s framebuffer can be rendered as a texture through OpenGL.</p>
+<table border="1" cellpadding="0" cellspacing="0" width="0">
+	<tbody>
+		<tr>
+			<td style="width:523px;height:244px;">
+				<p><img src="https://raw.githubusercontent.com/wiki/intel/gvt-linux/img/dmabuf7.png" style="width: 523px; height: 244px;"></p>
+				<p>Figure 7: Rendering with composition based on dma-buf<sup>[3]</sup></p>
+			</td>
+		</tr>
+	</tbody>
+</table>
+<h1><a>Status</a></h1>
+<p>After 18 times revisions, the kernel part patch-set “Dma-buf support for Intel® GVT-g” finally gets queued for kernel 4.16 merge window. In order to achieve a set of general user space interfaces which can cover both dma-buf interface and region usage from NVIDIA as well as a secure and robust implementation, in the past several months, there were many discussions among maintainers from Red Hat, developers from Intel i915 team and Intel® GVT-g team, and developers from NVIDIA.<br>
+	&nbsp;</p>
+<p>In user space, Qemu, as the current main user, has patches designed and implemented by Gerd Hoffmann who is Qemu graphics maintainer from Red Hat, to use the proposed user interfaces to access and render the guest framebuffer. The main idea is to introduce a new property called “xdisplay” to enable or disable the display supported by VFIO mediated based vGPU devices. With “xdisplay=on” , the VFIO mediated based vGPU can have a Qemu graphics console, which has the callbacks for being invoked by kinds of Qemu UIs to return the dma-buf file descriptors of the exposed guest framebuffers. At the time of this post, the Qemu side is work-in-process. The local display using VFIO mediated vGPU, can work through GTK UI and SPICE local. Meanwhile the remote display can be tried through SPICE or VNC with the help of “egl-headless” which is implemented by Qemu UI to copy the content from a guest framebuffer back into a classic Qemu display surface so that it can be leveraged by all kinds of Qemu UIs.</p>
+<h1>Try the latest work</h1>
+<h2>Build environment</h2>
+<p>Please refer to “Intel® GVT-g Setup Guide”<sup>[2]</sup> to finish all the basic environment setting. Since the user space Qemu UI part is work-in-process, the below referenced boot script is based on the work at the time of this post. You can always refer to “Intel® GVT-g Setup Guide”<sup>[2]</sup> which does the real-time updates.</p>
+<p>In kernel side, “Dma-buf support for Intel® GVT-g” patches are in the staging branch<sup>[8]</sup>. For the Qemu side, currently, the following branch is used to track Qemu UI work-in-process branch<sup>[4]</sup>.</p>
+<table border="1" cellpadding="0" cellspacing="0" width="0">
+	<tbody>
+		<tr>
+			<td style="width:624px;height:130px;">
+				<p>git clone https://github.com/intel/Igvtg-qemu</p>
+				<p>git checkout qa/dma_buf</p>
+				<p>./configure --prefix=/usr&nbsp; --enable-kvm --disable-xen --enable-debug-info --enable-debug --enable-sdl --enable-vhost-net --enable-spice --disable-debug-tcg --target-list=x86_64-softmmu --enable-opengl</p>
+				<p>make -j8</p>
+				<p>make install</p>
+			</td>
+		</tr>
+	</tbody>
+</table>
+<h2>Usage</h2>
+<p>The main usages can be divided into: remote display and local display. Although the work of supporting VFIO mediated vGPU’s display is still work-in-process, here are some VM booting scripts which can be used by users to try the latest work.</p>
+<h3>Remote display</h3>
+<p>1) SPICE:</p>
+<p>This can be tried with adding the display option "-display egl-headless -spice disable-ticketing,port=&lt;num&gt;” and "x-display=on,x-igd-opregion=on"[9] as part of vgpu properties ("-device vfio-pci,sysfsdev=xxx,.."), into VM booting command.</p>
+<p>Here is an example of VM booting script:</p>
+<table border="1" cellpadding="0" cellspacing="0" width="0">
+	<tbody>
+		<tr>
+			<td style="width:624px;height:659px;">
+				<p><em>/usr/bin/qemu-system-x86_64 \</em></p>
+				<p><em>&nbsp;-m 2048 -smp 2 -M pc \</em></p>
+				<p><em>&nbsp;-name local-display-vm \</em></p>
+				<p><em>&nbsp;-hda /home/img/linux.qcow2 \</em></p>
+				<p><em>&nbsp;-bios /usr/bin/bios.bin -enable-kvm \</em></p>
+				<p><em>&nbsp;-net nic,macaddr=52:54:00:10:00:1A -net tap,script=/etc/qemu-ifup \</em></p>
+				<p><em>&nbsp;-vga none\</em></p>
+				<p><em>&nbsp;-display egl-headless -spice disable-ticketing,port=5910 \</em></p>
+				<p><em>&nbsp;-k en-us \</em></p>
+				<p><em>&nbsp;-machine kernel_irqchip=on \</em></p>
+				<p><em>&nbsp;-global PIIX4_PM.disable_s3=1 -global PIIX4_PM.disable_s4=1 \</em></p>
+				<p><em>&nbsp;-cpu host -usb -usbdevice tablet \</em></p>
+				<p><em>-device vfio-pci,sysfsdev=/sys/bus/pci/devices/0000:00:02.0/59c57b6c-13ee-4055-846e-e4d3dc55d389,x-display=on,x-igd-opregion=on</em></p>
+			</td>
+		</tr>
+	</tbody>
+</table>
+<p>After the VM finishes booting, user can use “spicy” which is a SPICE client test application, to connect to the VM’s display and test it.</p>
+<p>The spicy typical usage is:</p>
+<p>Spicy -h=&lt;host ip&gt; -p=&lt;port&gt;</p>
+<p>2) VNC</p>
+<p>Same as SPICE, but this time needs “-vnc :&lt;num&gt;” instead of all the SPICE options. And here is the referenced VM booting script:</p>
+<table border="1" cellpadding="0" cellspacing="0" width="0">
+	<tbody>
+		<tr>
+			<td style="width:624px;height:130px;">
+				<p>/usr/bin/qemu-system-x86_64 \</p>
+				<p>&nbsp;-m 2048 -smp 2 -M pc \</p>
+				<p>&nbsp;-name local-display-vm \</p>
+				<p>&nbsp;-hda /home/img/linux.qcow2 \</p>
+				<p>&nbsp;-bios /usr/bin/bios.bin -enable-kvm \</p>
+				<p>&nbsp;-net nic,macaddr=52:54:00:10:00:1A -net tap,script=/etc/qemu-ifup \</p>
+				<p>&nbsp;-vga none\</p>
+				<p>&nbsp;-display egl-headless \</p>
+				<p>&nbsp;-vnc :1 \</p>
+				<p>&nbsp;-k en-us \</p>
+				<p>&nbsp;-machine kernel_irqchip=on \</p>
+				<p>&nbsp;-global PIIX4_PM.disable_s3=1 -global PIIX4_PM.disable_s4=1 \</p>
+				<p>&nbsp;-cpu host -usb -usbdevice tablet \</p>
+				<p>&nbsp;-device vfio-pci,sysfsdev=/sys/bus/pci/devices/0000:00:02.0/59c57b6c-13ee-4055-846e-e4d3dc55d389,x-display=on,x-igd-opregion=on</p>
+			</td>
+		</tr>
+	</tbody>
+</table>
+<p>vncviewer can be used as one of the VNC client to access the VM’s display.</p>
+<p>3) Libvirt</p>
+<p>You can also create a VM with VFIO mediated vGPU’s display through virsh. And here is an example:</p>
+<table border="1" cellpadding="0" cellspacing="0" width="0">
+	<tbody>
+		<tr>
+			<td style="width:624px;height:130px;">
+				<p><em>&lt;domain type='kvm' xmlns:qemu='http://libvirt.org/schemas/domain/qemu/1.0'&gt;<br>
+					&nbsp; &lt;name&gt;1&lt;/name&gt;<br>
+					&nbsp; &lt;uuid&gt;3323ea3e-782f-41bb-a7b8-3538d76fc73a&lt;/uuid&gt;<br>
+					&nbsp; &lt;memory unit='KiB'&gt;1953125&lt;/memory&gt;<br>
+					&nbsp; &lt;currentMemory unit='KiB'&gt;1953125&lt;/currentMemory&gt;<br>
+					&nbsp; &lt;vcpu placement='static'&gt;2&lt;/vcpu&gt;<br>
+					&nbsp; &lt;os&gt;<br>
+					&nbsp;&nbsp;&nbsp; &lt;type arch='x86_64' machine='pc-i440fx-2.3'&gt;hvm&lt;/type&gt;<br>
+					&nbsp;&nbsp;&nbsp; &lt;boot dev='hd'/&gt;<br>
+					&nbsp; &lt;/os&gt;<br>
+					&nbsp; &lt;features&gt;<br>
+					&nbsp;&nbsp;&nbsp; &lt;acpi/&gt;<br>
+					&nbsp; &lt;/features&gt;<br>
+					&nbsp; &lt;clock offset='utc'/&gt;<br>
+					&nbsp; &lt;on_poweroff&gt;destroy&lt;/on_poweroff&gt;<br>
+					&nbsp; &lt;on_reboot&gt;restart&lt;/on_reboot&gt;<br>
+					&nbsp; &lt;on_crash&gt;destroy&lt;/on_crash&gt;<br>
+					<br>
+					<br>
+					&nbsp; &lt;devices&gt;<br>
+					&nbsp;&nbsp;&nbsp; &lt;emulator&gt;/usr/bin/qemu-system-x86_64&lt;/emulator&gt;<br>
+					&nbsp;&nbsp;&nbsp; &lt;disk type='file' device='disk'&gt;<br>
+					&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;driver name='qemu' type='qcow2' cache='none' io='native'/&gt;<br>
+					&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;source file='/home/img/linux.qcow'/&gt;<br>
+					&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;target dev='sda' bus='ide'/&gt;<br>
+					&nbsp;&nbsp;&nbsp; &lt;/disk&gt;<br>
+					<br>
+					&nbsp;&nbsp;&nbsp; &lt;controller type='pci' index='0' model='pci-root'/&gt;<br>
+					&nbsp;&nbsp;&nbsp; &lt;controller type='usb' index='0' model='piix3-uhci'&gt;<br>
+					&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;address type='pci' domain='0x0000' bus='0x00' slot='0x01' function='0x2'/&gt;<br>
+					&nbsp;&nbsp;&nbsp; &lt;/controller&gt;<br>
+					<br>
+					&nbsp;&nbsp;&nbsp; &lt;interface type='bridge'&gt;<br>
+					&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;mac address='52:54:00:10:00:1a'/&gt;<br>
+					&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;source bridge='sw0'/&gt;<br>
+					&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;model type='e1000'/&gt;<br>
+					&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;address type='pci' domain='0x0000' bus='0x00' slot='0x05' function='0x0'/&gt;<br>
+					&nbsp;&nbsp;&nbsp; &lt;/interface&gt;<br>
+					<br>
+					&nbsp;&nbsp;&nbsp; &lt;serial type='pty'&gt;<br>
+					&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;target port='0'/&gt;<br>
+					&nbsp;&nbsp;&nbsp; &lt;/serial&gt;<br>
+					&nbsp;&nbsp;&nbsp; &lt;console type='pty'&gt;<br>
+					&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;target type='serial' port='0'/&gt;<br>
+					&nbsp;&nbsp;&nbsp; &lt;/console&gt;<br>
+					&nbsp;&nbsp;&nbsp; &lt;input type='mouse' bus='ps2'/&gt;<br>
+					&nbsp;&nbsp;&nbsp; &lt;input type='keyboard' bus='ps2'/&gt;<br>
+					&nbsp;&nbsp;&nbsp; &lt;video&gt;<br>
+					&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;model type='cirrus' vram='16384' heads='1' primary='yes'/&gt;<br>
+					&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;address type='pci' domain='0x0000' bus='0x00' slot='0x02' function='0x0'/&gt;<br>
+					&nbsp;&nbsp;&nbsp; &lt;/video&gt;<br>
+					<br>
+					&nbsp;&nbsp;&nbsp; &lt;graphics type='spice' autoport='no' port='5905'&gt;<br>
+					&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;listen type='address'/&gt;<br>
+					&nbsp;&nbsp;&nbsp; &lt;/graphics&gt;<br>
+					<br>
+					&nbsp;&nbsp;&nbsp; &lt;hostdev mode='subsystem' type='mdev' managed='no' model='vfio-pci'&gt;<br>
+					&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;source&gt;<br>
+					&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;address type='mdev' uuid='59c57b6c-13ee-4055-846e-e4d3dc55d389'/&gt;<br>
+					&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;/source&gt;<br>
+					&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;address type='pci' domain='0x0000' bus='0x00' slot='0x04' function='0x0'/&gt;<br>
+					&nbsp;&nbsp;&nbsp; &lt;/hostdev&gt;<br>
+					<br>
+					&nbsp;&nbsp;&nbsp; &lt;memballoon model='virtio'&gt;<br>
+					&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;address type='pci' domain='0x0000' bus='0x00' slot='0x03' function='0x0'/&gt;<br>
+					&nbsp;&nbsp;&nbsp; &lt;/memballoon&gt;<br>
+					&nbsp; &lt;/devices&gt;<br>
+					<br>
+					&nbsp; &lt;qemu:commandline&gt;<br>
+					&nbsp;&nbsp;&nbsp; &lt;qemu:arg value='-set'/&gt;<br>
+					&nbsp;&nbsp;&nbsp; &lt;qemu:arg value='device.video0.driver=ne2k_pci'/&gt;<br>
+					&nbsp;&nbsp;&nbsp; &lt;qemu:arg value='-set'/&gt;<br>
+					&nbsp;&nbsp;&nbsp; &lt;qemu:arg value='device.hostdev0.x-igd-opregion=on'/&gt;<br>
+					&nbsp;&nbsp;&nbsp; &lt;qemu:arg value='-set'/&gt;<br>
+					&nbsp;&nbsp;&nbsp; &lt;qemu:arg value='device.hostdev0.x-display=on'/&gt;<br>
+					&nbsp;&nbsp;&nbsp; &lt;qemu:arg value='-display'/&gt;<br>
+					&nbsp;&nbsp;&nbsp; &lt;qemu:arg value='egl-headless'/&gt;<br>
+					&nbsp; &lt;/qemu:commandline&gt;<br>
+					<br>
+					&lt;/domain&gt; </em></p>
+			</td>
+		</tr>
+	</tbody>
+</table>
+<h3>Local display</h3>
+<p>1) "GTK" UI</p>
+<p>With the display option "-display gtk,gl=on" and "x-display=on,x-igd-opregion=on" as part of vgpu enabled properties, the VM booting command could be like this:</p>
+<table border="1" cellpadding="0" cellspacing="0" width="0">
+	<tbody>
+		<tr>
+			<td style="width:624px;height:290px;">
+				<p><em>/usr/bin/qemu-system-x86_64 \</em></p>
+				<p><em>&nbsp;-m 2048 -smp 2 -M pc \</em></p>
+				<p><em>&nbsp;-name local-display-vm \</em></p>
+				<p><em>&nbsp;-hda /home/img/linux.qcow2 \</em></p>
+				<p><em>&nbsp;-bios /usr/bin/bios.bin -enable-kvm \</em></p>
+				<p><em>&nbsp;-net nic,macaddr=52:54:00:10:00:1A -net tap,script=/etc/qemu-ifup \</em></p>
+				<p><em>&nbsp;-vga none\</em></p>
+				<p><em>&nbsp;-display gtk,gl=on \</em></p>
+				<p><em>&nbsp;-k en-us \</em></p>
+				<p><em>&nbsp;-machine kernel_irqchip=on \</em></p>
+				<p><em>&nbsp;-global PIIX4_PM.disable_s3=1 -global PIIX4_PM.disable_s4=1 \</em></p>
+				<p><em>&nbsp;-cpu host -usb -usbdevice tablet \</em></p>
+				<p><em>&nbsp;-device vfio-pci,sysfsdev=/sys/bus/pci/devices/0000:00:02.0/59c57b6c-13ee-4055-846e-e4d3dc55d389,x-display=on,x-igd-opregion=on</em></p>
+				<p>&nbsp;</p>
+				<p>&nbsp;</p>
+			</td>
+		</tr>
+	</tbody>
+</table>
+<p>2) SPICE for local display</p>
+<p>The same properties as SPICE for remote display could be used here, as long as the client<br>
+	(e.g. spice) is running on the same machine with VMs. Besides, since the client and server are running on the same machine,&nbsp; dma-buf files descriptor can be sent over unix domain socket to get better performance without any texture copy. Hence, the spice properties in VM booting script could be like this: “-spice disable-ticketing,gl=on,unix,addr=/tmp/spice-vgpu”. The “-display egl-headless” could be removed as we don’t need help of “egl-headless” to read the texture(a.k.a guest framebuffer) back.</p>
+<p>Here is the referenced usage of spicy:</p>
+<p>spicy --uri=spice+unix:///tmp/spice-vgpu</p>
+<p>3) Libvirt for local display</p>
+<p>Same as Libvirt for remote display. But this time try virt-manager on the same machine with the running VMs.</p>
+<h1>Acknowledge</h1>
+<p>Thanks a lot to Alex Williamson, Gerd Hoffmann, Joonas Lahtinen, Chris Wilson, Zhenyu Wang, Zhi Wang and Kevin Tian for reviewing and commenting on the “<a href="https://lists.freedesktop.org/archives/intel-gvt-dev/2017-November/002400.html">Dma-buf support for Intel® GVT-g</a>“ patch-set. And thanks to Hang Yang, Kevin Tian and Zhenyu Wang for reading and commenting on drafts of this post.</p>
+<p>&nbsp;</p>
+<h1>Reference</h1>
+<p>[1]: <em>Intel® Graphics Virtualization Technology –g (Intel® GVT-g)</em></p>
+<p>[2]: <a href="https://github.com/intel/gvt-linux/wiki/GVTg_Setup_Guide">https://github.com/intel/gvt-linux/wiki/GVTg_Setup_Guide</a></p>
+<p>[3]: “Generic Buffer Sharing Mechanism for Mediated Devices” at 2017 KVM Forum</p>
+<p>(<a href="https://events.static.linuxfound.org/sites/events/files/slides/Generic%20Buffer%20Sharing%20Mechanism%20for%20Mediated%20Devices.pdf">https://events.static.linuxfound.org/sites/events/files/slides/Generic%20Buffer%20Sharing%20Mechanism%20for%20Mediated%20Devices.pdf</a>)</p>
+<p>[4]: repo: git://git.kraxel.org/qemu&nbsp; branch: work/intel-vgpu</p>
+<p>[5]: https://www.spice-space.org/</p>
+<p>[6]: <a href="https://gstreamer.freedesktop.org/">https://gstreamer.freedesktop.org/</a></p>
+<p>[7]: <a href="https://www.kernel.org/doc/Documentation/vfio-mediated-device.txt">https://www.kernel.org/doc/Documentation/vfio-mediated-device.txt</a></p>
+<p>[8]: repo: <a href="https://github.com/intel/gvt-linux">https://github.com/intel/gvt-linux</a> branch: staging</p>
+<p>[9]: “x-display” is changed to “display” as a supported feature enabled through libvirt</p>
