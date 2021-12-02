@@ -43,11 +43,11 @@ Intel GVT-d is one flavor of graphics virtualization approaches also names as In
 # 2 System Requirements #
 
 ## 2.1 Operating System Requirements  ##
-Ubuntu 18.04 has been fully validated as host, other Linux operating system like RHEL with 4.X kernel is also OK.
+Ubuntu 20.04 has been fully validated as host, other Linux operating system like RHEL with 4.X kernel is also OK.
 
 ## 2.2 Hardware Requirements  ##
-For client platforms, 5th, 6th, or 7th Generation IntelÂ® Core Processor Graphics is required.
-For server platforms, E3_v4, E3_v5, or E3_v6 Xeon Processor Graphics is required.
+For client platforms, from 5th to 11th is supported.
+For server platforms, E3_v4, E3_v5, or E3_v6 Xeon Processor Graphics is validated.
 
 ## 2.3 Library Dependence  ##
 Use Ubuntu as an example, there are some software packages needed by host environment setup, as below:
@@ -283,7 +283,7 @@ Win7-32 / Win7-64 / Win8.1-64 /Win10-RS4-64 are validated.
 * Then you must install the Intel GFX driver for the Intel Graphics card to support OpenCL / OpenGL / DirectX9 / DirectX10/ DirectX11 / DirectX12 hardware acceleration .
  * You can get the Windows driver from [graphics drivers section](https://downloadcenter.intel.com/product/80939/Graphics-Drivers) in the Intel website. Depending on your Intel processor, the latest available driver versions as below:
     
-    Kabylake & Skylake & Coffeelake Win10-64: 26.20.100.7985
+    Kabylake & Skylake & Coffeelake & newer platform: Win10-64: 30.0.100.9667
 
     Skylake Win7-32 / Win7-64 / Win8.1-64: 15.45.31.5127
 
