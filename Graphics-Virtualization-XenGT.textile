@@ -1,0 +1,48 @@
+<p>Author: Kevin Tian (kevin.tian@intel.com)</p>
+<p><strong>Background</strong></p>
+<p>The Graphics Processing Unit (GPU) has become a fundamental building block in today’s computing environment, accelerating tasks from entertainment applications (gaming, video playback, etc.) to general purpose windowing (Windows* Aero*, Compiz Fusion, etc.) and high performance computing (medical image processing, weather broadcast, computer aided designs, etc.).</p>
+<p>Today, we see a trend toward moving GPU-accelerated tasks to virtual machines (VMs). Desktop virtualization simplifies the IT management infrastructure by moving a worker's desktop to the VM. In the meantime, there is also demand for buying GPU computing resources from the cloud. Efficient GPU virtualization is required to address the increasing demands.</p>
+<p>Enterprise applications (mail, browser, office, etc.) usually demand a moderate level of GPU acceleration capability. When they are moved to a virtual desktop, our integrated GPU can easily accommodate the acceleration requirements of multiple instances</p>
+<p><strong>GPU Background</strong></p>
+<p>Let’s first look at the architecture of Intel Processor Graphics:</p>
+<p><img alt="" height="426" src="https://raw.githubusercontent.com/wiki/intel/gvt-linux/img/xengt1.png" width="415"></p>
+<p>The <em>render engine</em> represents the GPU acceleration capabilities with fixed pipelines and execution units, which are used through GPU commands queued in command buffers. The <em>display engine</em> routes data from graphics memory to external monitors, and contains states of display attributes (resolution, color depth, etc.). The <em>global state</em> represents all the remaining functionality, including initialization, power control, etc. <em>Graphics memory</em> holds the data, used by the render engine and display engine.</p>
+<p>The Intel Processor Graphics uses system memory as the graphics memory, through the graphics translation table (GTT). A single 2GB <em>global virtual memory</em> (GVM) space is available to all GPU components through the <em>global GTT</em> (GGTT). In the meantime, multiple <em>per-process virtual memory</em> (PPVM) spaces are created through the <em>per-process GTTs</em> (PPGTTs), extending the limited GVM resource and enforcing process isolation.</p>
+<p><strong>Graphics Virtualization Technologies</strong></p>
+<p>Several technologies achieve graphics virtualization, as illustrated in the image below, with more multiplexing on the left, and higher performance on the right.</p>
+<p><img alt="" height="178" src="https://raw.githubusercontent.com/wiki/intel/gvt-linux/img/xengt2.png" width="501"></p>
+<p>Device emulation is mainly used in server virtualization, with emulation of an old VGA display card. Qemu [1] is the most widely used vehicle. Full emulation of a GPU is almost impossible, because of complexity and extremely poor performance.</p>
+<p>The split driver model implements a frontend/backend driver pair. The frontend driver forwards high-level DirectX/OpenGL API calls from the VM to the backend driver in the host through an optimized inter-VM channel. Multiple backend drivers behave like normal 3D applications in the host, so a single GPU can be multiplexed to accelerate multiple VMs. However, the difference between the VM and host graphics stacks easily leads to reduced performance or accuracy. Because it is hardware-agnostic, this is the most widely used technology, so far. Actual implementations vary, depending on the level where forwarding happens. For example, VMGL [2] directly forwards GL commands, while VMware vGPU [3] presents itself as a virtual device, with high-level DirectX calls translated to its private SVGA3D protocol. Another recent example is Virgil [6], with its experimental virtual 3D support for QEMU.</p>
+<p>Direct pass-through, based on VT-d [4], assigns the whole GPU exclusively to a single VM. When achieving the best performance, it sacrifices the multiplexing capability. The PCI SR-IOV [5] standard allows a GPU to be assigned to multiple VMs by implementing hardware multiplexing. However, no GPU vendor has considered the SR-IOV extension because of hardware complexity.</p>
+<p>Mediated pass-through extends direct pass-through, using a software approach. Every VM is allowed to access partial device resources without hypervisor intervention, while privileged operations are mediated through a software layer. It sustains the performance of direct pass-through, while avoiding the hardware complexity introduced in the PCI SR-IOV standard. However, in-depth GPU knowledge is required for a robust mediated pass-through architecture, so this technology is largely co-driven by GPU and VMM vendors. XenGT adopts this technology.<strong>&nbsp;</strong></p>
+<p><strong>XenGT</strong></p>
+<p>&nbsp;</p>
+<p>XenGT implements a mediated pass-through architecture, as illustrated below, running a native graphics driver in VMs to achieve high performance. The ability to accelerate a native graphics stack in a VM minimizes the virtualization overhead and also alleviates the tuning effort.&nbsp;</p>
+<p><img alt="" height="310" src="https://raw.githubusercontent.com/wiki/intel/gvt-linux/img/xengt3.png" width="378"></p>
+<p>Each VM is allowed to access a partial performance critical resource without hypervisor intervention. Privileged operations are trapped by Xen and forwarded to the mediator for emulation. The mediator creates a virtual GPU context for each VM, and emulates the privileged operations in the virtual context. Context switches are conducted by the mediator when switching the GPU between VMs. XenGT implements the mediator in dom0. This avoids adding complex device knowledge to Xen, and also permits a more flexible release model. In the meantime, we want to have a unified architecture to mediate all the VMs, including dom0, itself. So, the mediator is implemented as a separate module from dom0’s graphics driver. It brings a new challenge, that Xen must selectively trap the accesses from dom0’s driver while granting permission to the mediator. We call it a “deprivileged” dom0 mode.</p>
+<p>Performance critical resources are passed through to a VM:</p>
+<ul>
+	<li>Part of the global virtual memory space</li>
+	<li>VM’s own per-process virtual memory spaces</li>
+	<li>VM’s own allocated command buffers (actually in graphics memory)</li>
+</ul>
+<p>This minimizes hypervisor intervention in the critical rendering path. Even when a VM is not scheduled to use the render engine, that VM can continuously queue commands in parallel.</p>
+<p>Other operations are privileged, and must be trapped and emulated by the mediator, including:</p>
+<ul>
+	<li>MMIO/PIO</li>
+	<li>PCI configuration registers</li>
+	<li>GTT tables</li>
+	<li>Submission of queued GPU commands</li>
+</ul>
+<p>The mediator maintains the virtual GPU context based on the traps mentioned above, and schedules use of the render engine among VMs to ensure secure sharing of the single physical GPU.</p>
+<p>There are many challenges to be tackled in the actual implementation. We may cover the interesting techniques in a future newsletter.</p>
+<p><strong>References</strong></p>
+<ul>
+	<li>[1] Qemu,&nbsp;<a href="http://www.qemu.org/">http://www.qemu.org</a></li>
+	<li>[2] VMGL, <a href="http://sysweb.cs.toronto.edu/vmgl">http://sysweb.cs.toronto.edu/vmgl</a></li>
+	<li>[3] VMware vGPU, <a href="http://labs.vmware.com/academic/publications/gpu-virtualization">http://labs.vmware.com/academic/publications/gpu-virtualization</a></li>
+	<li>[4] VT-d, <a href="http://software.intel.com/en-us/articles/intel-virtualization-technology-for-directed-io-vt-d-enhancing-intel-platforms-for-efficient-virtualization-of-io-devices">http://software.intel.com/en-us/articles/intel-virtualization-technology-for-directed-io-vt-d-enhancing-intel-platforms-for-efficient-virtualization-of-io-devices</a></li>
+	<li>[5] SR-IOV, <a href="http://www.pcisig.com/specifications/iov">http://www.pcisig.com/specifications/iov</a></li>
+	<li>[6] Virgil, <a href="http://www.phoronix.com/scan.php?page=news_item&amp;px=MTQxNDY">http://www.phoronix.com/scan.php?page=news_item&amp;px=MTQxNDY</a></li>
+</ul>
+<p>*Other names and brands may be claimed as the property of others.</p>
