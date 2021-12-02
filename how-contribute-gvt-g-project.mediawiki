@@ -1,0 +1,62 @@
+<h3><strong style="line-height: 1.53em; font-size: 13px;">CONTRIBUTE TO INTEL GVT-G</strong></h3>
+<p>Checking out the developing code from: https://github.com/intel/gvt-linux.git with gvt-staging branch.</p>
+<p>Share your ideas and thoughts with other developers in the development mailing list: intel-gvt-dev@lists.freedesktop.org</p>
+<p>&nbsp;</p>
+<h3><strong style="line-height: 1.53em; font-size: 13px;">SUBMITTING YOUR FIRST PATCH TO GVT-G</strong></h3>
+<p>There are several flexible ways to contribute to Intel GVT-g open source project for developers with different levels of knowledge and experience. This section is for the beginner who may wish to contribute to the project with few experience of open source project development. A possible task list for beginners should be:</p>
+<ul>
+	<li><em>Refine the message of error reporting</em></li>
+</ul>
+<p style="margin-left: 40px;">The error reporting message in the code might not be suitable anymore because of the changes of coding path and coding re-factor, or it could be vague and not report a clear message to the developer during code debugging. Also some error report might not be in a suitable error level.</p>
+<ul>
+	<li><em>Refine the coding block layout</em></li>
+</ul>
+<p style="margin-left: 40px;">Some coding block might violate the kernel coding styles or even just seems not perfect for developers to read. This could happen during the heavy code changes.</p>
+<ul>
+	<li><em>Refine the name of functions</em></li>
+</ul>
+<p style="margin-left: 40px;">For those functions which are called from other files or perhaps different modules, usually their name begins with “intel_gvt” if they are functions related to generic frameworks. For functions which are specifically deal with vGPUs, their names would start with prefix “intel_vgpu”. All of the static functions should not start with intel_gvt or intel_vgpu.</p>
+<p style="margin-left: 40px;">For functions names, “[prefix] + verb + something” is the most preferred way in Intel GVT-g.</p>
+<ul>
+	<li><em>Refine the name of variables</em></li>
+</ul>
+<p style="margin-left: 40px;">It is known that the name of some variables has unique meanings. E.g. “ret” == return value. But sometimes different developer might have different understandings. Don’t hesitate to drop an email to mailing list if you find some names are not suitable.</p>
+<ul>
+	<li><em>Remove extra white space and blank lines</em></li>
+</ul>
+<p style="margin-left: 40px;">If a whitespace or blank line is found in the code occasionally, it should be fixed immediately</p>
+<ul>
+	<li><em>Complier warnings</em></li>
+</ul>
+<p style="margin-left: 40px;">Due to the upgrade of the complier in the system, some new warnings might show up. Or different kernel configuration also could lead to complier warnings or even errors.</p>
+<p>&nbsp;</p>
+<h3><strong style="line-height: 1.53em; font-size: 13px;">BEFORE SUMITTING YOUR FIRST PATCH TO GVT-G</strong></h3>
+<p>Now you have your first modification of the project. Make sure the kernel can be successfully compiled with your modification</p>
+<ul>
+	<li><em>Be sure to configure your personal information first.</em> This only needs to be done once after git is setup</li>
+</ul>
+<div class="code">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;<code class="code">git config --global user.name “[First name] [Last name]” #or [Last name], [First name]</code></div>
+<div class="code">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;<code class="code">git config --global user.email “Your Email”</code></div>
+<p>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Now you can execute “<code class="code">git commit -a -s</code>” to contain your change into a git commit and you have to write the patch title and comment body.</p>
+<ul>
+	<li><em>Make sure the title of the patch clearly show what it does.&nbsp;</em></li>
+</ul>
+<p>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; E.g. &nbsp;&gt;Bad: “Fix something couldn’t work” &nbsp; &gt;Good: “Fix a memory leak in xxx”</p>
+<p>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; A common title of patch to GVT-g would start with “drm/i915/gvt: ”</p>
+<ul>
+	<li><em>Each line of the comment body should not exceed 75 characters, or scripts/checkpatch.pl would complain.</em></li>
+</ul>
+<ul>
+	<li><em>Explain the problem and how you solve it briefly in the comment body, but be sure to explain the limitation of your solution and what bad thing would happen without this patch if it fixes a critical problem.</em></li>
+</ul>
+<p>Now a new git commit is in your git tree. Use “<code class="code">git format-patch</code>” to export it.</p>
+<ul>
+	<li><em>Before sending it to the mailing list, be sure to perform patch checking via “scripts/checkpatch.pl” and fixes all the warnings and errors if your patch has some style problem.</em></li>
+</ul>
+<p>Now you can send it to the GVT mailing list by “<code class="code">git send-email</code>”. It’s very important to send the mail by git send-email command as different MUAs would have different configuration of mail format.</p>
+<p>&nbsp;</p>
+<p>Read more about submitting patches to Linux kernel at:</p>
+<p>https://www.kernel.org/doc/html/latest/process/submitting-patches.html</p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
