@@ -15,8 +15,6 @@
 
 ### Homepage
 
-https://01.org/igvt-g, will EOL soon, the related useful page as below:
-
 [GVTg New Architecture Introduction Update](https://github.com/intel/gvt-linux/wiki/GVTg-New-Architecture-Introduction-Update)
 
 [Sharing Guest Framebuffer Host](https://github.com/intel/gvt-linux/wiki/Sharing-Guest-Framebuffer-Host)
@@ -29,10 +27,6 @@ https://01.org/igvt-g, will EOL soon, the related useful page as below:
 
 ### Mail list
 
-For user issues:
-https://lists.01.org/mailman/listinfo/igvt-g
-
-For developer:
 https://lists.freedesktop.org/mailman/listinfo/intel-gvt-dev
 
 ### Bug Track
